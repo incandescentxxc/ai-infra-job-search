@@ -21,7 +21,10 @@ To add a company: insert a row below in alphabetical order by company name. To s
 | Nebius | https://careers.nebius.com | AI cloud infra; verified this session, Greenhouse-hosted |
 | NVIDIA | https://nvidia.com/careers | GPU/AI infra, huge surface area - narrow the search query |
 | OpenAI | https://openai.com/careers/ | Foundation model lab |
+| Perplexity | https://jobs.ashbyhq.com/perplexity | AI search and reasoning; Ashby-hosted |
+| PrimeIntellect | https://jobs.ashbyhq.com/PrimeIntellect | GPU cloud for AI training; Ashby-hosted |
 | Red Hat | https://www.redhat.com/en/jobs | AI infra tooling in the open-source/enterprise space |
+| Sail | https://sail.computer/careers | AI infrastructure platform; Ashby-hosted |
 | Runpod | https://www.runpod.io/careers | GPU cloud |
 | Together AI | https://www.together.ai/careers | Inference platform for open models; verified via freehire company_slug `together-ai` |
 | xAI | https://x.ai/careers | Foundation model lab |

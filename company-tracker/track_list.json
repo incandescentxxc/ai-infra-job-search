@@ -50,7 +50,7 @@
       "status": "active",
       "added_date": "2026-08-26",
       "added_source": "user-provided (initial watchlist)",
-      "last_scraped_date": "2026-08-25"
+      "last_scraped_date": "2026-08-27"
     },
     "together-ai": {
       "name": "Together AI",
@@ -63,7 +63,7 @@
       "status": "active",
       "added_date": "2026-08-26",
       "added_source": "user-provided (initial watchlist)",
-      "last_scraped_date": "2026-08-25"
+      "last_scraped_date": "2026-08-27"
     },
     "fireworks-ai": {
       "name": "Fireworks AI",
@@ -133,15 +133,15 @@
     "anyscale": {
       "name": "Anyscale",
       "careers_url": "https://www.anyscale.com/careers",
-      "ats": "unverified",
+      "ats": "ashby",
       "portal_resolution": {
-        "freehire_company_slug": null,
-        "notes": "Not yet resolved."
+        "freehire_company_slug": "anyscale",
+        "notes": "Resolved 2026-08-26: freehire --company anyscale search found company_slug 'anyscale' with a jobs.ashbyhq.com/anyscale URL; confirmed directly against api.ashbyhq.com/posting-api/job-board/anyscale (20 live postings). Direct Ashby API is now the primary path for this company. Department field: Engineering (14), Sales (1), Product (1), Customer Solutions Group (2), General & Administrative (1)."
       },
       "status": "active",
       "added_date": "2026-08-26",
       "added_source": "user-provided (initial watchlist)",
-      "last_scraped_date": null
+      "last_scraped_date": "2026-08-26"
     },
     "datology": {
       "name": "Datology AI",
@@ -219,7 +219,7 @@
       "status": "active",
       "added_date": "2026-08-26",
       "added_source": "user-provided (initial watchlist)",
-      "last_scraped_date": null
+      "last_scraped_date": "2026-08-27"
     },
     "nvidia": {
       "name": "NVIDIA",
@@ -245,6 +245,45 @@
       "status": "active",
       "added_date": "2026-08-26",
       "added_source": "user-provided (initial watchlist)",
+      "last_scraped_date": null
+    },
+    "perplexity": {
+      "name": "Perplexity",
+      "careers_url": "https://jobs.ashbyhq.com/perplexity",
+      "ats": "ashby",
+      "portal_resolution": {
+        "freehire_company_slug": null,
+        "notes": "Ashby-hosted; direct API access via api.ashbyhq.com/posting-api/job-board/perplexity. User specified departmentId=a79fe0ab-60c9-4290-9c70-ed80523466ec for filtered search."
+      },
+      "status": "active",
+      "added_date": "2026-09-06",
+      "added_source": "user-provided",
+      "last_scraped_date": null
+    },
+    "primeintellect": {
+      "name": "PrimeIntellect",
+      "careers_url": "https://jobs.ashbyhq.com/PrimeIntellect",
+      "ats": "ashby",
+      "portal_resolution": {
+        "freehire_company_slug": null,
+        "notes": "Ashby-hosted; 25 live postings found via direct API. Direct API access via api.ashbyhq.com/posting-api/job-board/PrimeIntellect."
+      },
+      "status": "active",
+      "added_date": "2026-09-06",
+      "added_source": "user-provided",
+      "last_scraped_date": null
+    },
+    "sail": {
+      "name": "Sail",
+      "careers_url": "https://sail.computer/careers",
+      "ats": "ashby",
+      "portal_resolution": {
+        "freehire_company_slug": null,
+        "notes": "Ashby-hosted; 5 live postings found. Careers page at sail.computer/careers uses Ashby embed. Direct API access via api.ashbyhq.com/posting-api/job-board/sail."
+      },
+      "status": "active",
+      "added_date": "2026-09-06",
+      "added_source": "user-provided",
       "last_scraped_date": null
     }
   }
