@@ -25,3 +25,7 @@ Python 3.11+ 和 curl，无第三方 Python 依赖。入口为 `python3 tools/da
 依次运行 `python3 tools/daily.py`、`python3 tools/feed.py`，输出 daily/feed.json。首见时间采用公司快照时间，重新开放时重新计算。详情变动且未重新分类时标记待核实。相同公司、标题和正文生成同一 signature，供界面合并地点。只有完整、同源的招聘板才确认下线，部分结果显示未确认。
 
 跨运行器可先在 daily/ 放入上次的 feed.json 和 labels.json，再运行 `python3 tools/model_cache.py --restore`。导出后运行 `python3 tools/model_cache.py` 保存分类缓存。缓存只保留请求摘要、标签、置信度、输入量、复核理由和证据验证状态。公开分支不可存放原始响应、完整 JD 或个人反馈。
+
+## 浏览器
+
+dashboard/ 是无构建依赖的静态站点。将目录内容与 feed.json 一起复制到独立目录，通过 HTTP 提供，切勿把仓库根目录当静态站点。页面优先读 dashboard-data 分支，失败时回退到随部署打包的快照并提醒。页面重新打开或刷新时读取最新数据。职位按公司、标题及正文指纹合并，同一组如果状态或结论不同则分开展示。评级卡片统计当前筛选范围。职级和方向根据标题推断，未勾选时包含未知。反馈仅写入当前浏览器 localStorage。
