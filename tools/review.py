@@ -5,6 +5,7 @@ from datetime import datetime, timezone
 from hashlib import sha256
 from html import unescape
 from http.server import BaseHTTPRequestHandler, HTTPServer
+import fcntl
 import json
 from pathlib import Path
 import re
@@ -18,8 +19,7 @@ REASONS = ("直接建设", "通用平台", "混合职责", "客户交付", "运�
 
 
 def clean(raw):
-    text = raw if raw.get("descriptionPlain") else None
-    if text:
+    if raw.get("descriptionPlain"):
         return raw["descriptionPlain"].strip()
     value = raw.get("content") or raw.get("description") or ""
     if "&lt;" in value and "<" not in value:
@@ -38,6 +38,12 @@ def split_for(jd):
 
 
 def prepare(feed_path, target):
+    with (target.parent/"sync.lock").open("a") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        _prepare(feed_path, target)
+
+
+def _prepare(feed_path, target):
     feed = json.loads(feed_path.read_text())
     companies = {c["slug"]: c["name"] for c in feed["companies"]}
     rows = {row["id"]: row for row in read_rows(target)} if target.exists() else {}
@@ -106,8 +112,18 @@ def export(rows, decisions, split):
 
 
 def serve(home, port):
-    rows = sorted(read_rows(home/"candidates.jsonl"), key=lambda r: r["id"])
-    ids = {r["id"] for r in rows}
+    path = home/"candidates.jsonl"
+    rows, ids, stamp = [], set(), None
+
+    def refresh():
+        nonlocal rows, ids, stamp
+        current = path.stat().st_mtime_ns
+        if stamp != current:
+            rows = sorted(read_rows(path), key=lambda r: r["id"])
+            ids = {r["id"] for r in rows}
+            stamp = current
+
+    refresh()
     db = connect(home/"labels.sqlite")
     host = f"127.0.0.1:{port}"
 
@@ -126,6 +142,11 @@ def serve(home, port):
                 return self.send_error(403)
             if self.path == "/":
                 return self.reply(Path(__file__).with_name("review.html").read_text(), "text/html")
+            refresh()
+            if self.path == "/status":
+                state = home/"sync.json"
+                meta = json.loads(state.read_text()) if state.exists() else {}
+                return self.reply(json.dumps(dict(total=len(rows), updated=meta.get("updated"))))
             labels = {r["id"]: dict(r) for r in db.execute("SELECT * FROM decisions")}
             if self.path == "/queue":
                 blind = [{k: row[k] for k in ("id", "company", "title", "jd", "url")} for row in rows]
@@ -148,6 +169,7 @@ def serve(home, port):
                 size = int(self.headers.get("Content-Length", "0"))
                 if not 0 < size <= 20000:
                     raise ValueError
+                refresh()
                 save(db, ids, json.loads(self.rfile.read(size)))
             except (ValueError, KeyError, TypeError):
                 return self.send_error(400)
