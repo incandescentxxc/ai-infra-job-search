@@ -65,3 +65,19 @@ rankCities 按当前范围内去重岗位量降序，同数按字母顺序。计
 ## 自动入库
 
 dashboard-data/registry.json 与 feed.json 同步提交。手工配置和暂停名单优先。按 slug、名称、板标识去重。每轮从近 14 天候选中优先验证技术标题和多查询命中的最多 24 家，检查 Freehire 跳转目标，仅读取允许的官方板。核对该岗位 ID 和美国地点后，最多试筛 4 家，每家最多追加 12 条技术相关 JD，沿用全局推理限额。未通过者间隔 3 天再验证。至少一个最终 strong_fit 才入库，本轮已判的岗位当日展示，其余在下一轮进入常规抓取。临时失败或岗位下线不会删除已入库雇主。手工停用时可把对应 slug 写入 track_list.json 并设非 active 状态。新公司在详情服务中按线上摘要核对 ID 和招聘板。注册表仅保存公开线索和状态，不含 JD。
+
+## 增量收件
+
+日更在独立临时目录按指纹提取同版待复核 JD。tools/review_sync.py publish 使用 OpenSSL CMS、AES-256-GCM 和公开收件证书，将新样本压缩加密到 dashboard-data/review/。index.json 只记录密文摘要和公开岗位指纹。此目录的历史批次支持关机补收。禁止提交私钥、明文 JD 和标签。首次上线归档当前待确认记录，缺失同版原文会记录警告。
+
+本机运行 tools/review_sync.py sync，通过固定的公开 GitHub 数据地址读取索引，只下载存在缺口的批次。先核对密文摘要、解密结果、ID 和分组，最后在文件锁内原子替换候选文件。手工 prepare 和自动导入共用锁。已有 ID、labels.sqlite 和冻结版本不改写。同步不调用付费 API。私钥位于 scrape_state/phase2/review/recipient.key，需安全备份，丢失后无法解密历史批次。勿把它提交或复制到 GitHub Secrets。
+
+在持有密钥的 Mac 上运行 python3 -B tools/install_sync.py，再执行以下命令加载或检查任务。每个用户会话启动时和每小时执行一次，无需开启浏览器。停止可使用最后一条命令，彻底移除时还需移走对应 plist。
+
+```sh
+launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.infrascout.review-sync.plist
+launchctl print gui/$(id -u)/com.infrascout.review-sync
+launchctl bootout gui/$(id -u)/com.infrascout.review-sync
+```
+
+本地日志 sync.log、sync.err、最近成功状态 sync.json 均在标注库目录。已打开的页面每分钟检查新增数量，保存未提交的选择后刷新即可看到新条目。

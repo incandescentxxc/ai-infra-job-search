@@ -18,7 +18,7 @@ details{margin-top:16px;font-size:13px}progress{accent-color:#136856;max-width:1
 </style>
 <header><b>Infra Scout　<small>开发者 / 人工标注</small></b>
 <div class="line"><a href="/dev.jsonl" download="dev.jsonl">导出开发集</a><a href="/golden.jsonl" download="golden.jsonl">导出测试集</a></div></header>
-<nav><select id="mode" aria-label="标注状态"><option value="todo">待标注</option><option value="done">已确认</option><option value="unsure">信息不足</option><option value="all">全部样本</option></select>
+<div id="sync" role="status"></div><nav><select id="mode" aria-label="标注状态"><option value="todo">待标注</option><option value="done">已确认</option><option value="unsure">信息不足</option><option value="all">全部样本</option></select>
 <input id="query" type="search" placeholder="搜索公司或职位"><span id="stats"></span><progress id="progress"></progress></nav>
 <main><article><div class="line"><small id="company"></small><a id="source" target="_blank" rel="noreferrer">原始职位 ↗</a></div><h2 id="title">正在读取样本…</h2><div id="jd"></div></article>
 <aside><h3>这个岗位主要交付什么？</h3>
@@ -77,5 +77,14 @@ $("mode").onchange=$("query").oninput=()=>filter();
 $("prev").onclick=()=>{pos--;show();scrollTo(0,0)};
 $("next").onclick=()=>{pos=(pos+1)%queue.length;show();scrollTo(0,0)};
 $("save").onclick=()=>submit(choice);$("clear").onclick=()=>submit("");
-fetch("/queue").then(r=>r.json()).then(data=>{rows=data.rows;labels=data.labels;filter()}).catch(()=>$("title").textContent="读取失败，请检查本地服务。");
+async function checkQueue(){
+ try{
+  const state=await (await fetch("/status")).json();
+  const extra=state.total-rows.length;
+  $("sync").textContent=(state.updated?"上次同步 "+new Date(state.updated).toLocaleString("zh-CN"):"")+
+    (extra>0?" · "+extra+" 条新样本已入库，保存当前标注后刷新查看。":"");
+ }catch{$("sync").textContent="本地服务暂时不可用";}
+}
+setInterval(checkQueue,60000);
+fetch("/queue").then(r=>r.json()).then(data=>{rows=data.rows;labels=data.labels;filter();checkQueue()}).catch(()=>$("title").textContent="读取失败，请检查本地服务。");
 </script></html>

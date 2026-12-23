@@ -49,3 +49,7 @@ python3 -B tools/evaluate.py score scrape_state/phase2/review/test-v1/gold.jsonl
 ```
 
 评分检查 ID 完整、唯一且有效，输出各类样本数、精确率、召回率、混淆矩阵、整体准确率与待复核率。弃权计入分母，无分母时报告 null。保留模型版本、提示词版本、路由规则、测试集版本与成本日志。以上结果只描述经人工确认的难例。
+
+## 日常更新
+
+启用 [本地同步](ARCHITECTURE.md#增量收件) 后无需手动抓取和 prepare。查看标注页上次同步时间，新增会提示刷新。停机后会补收缺失批次。手动补收命令为 `python3 -B tools/review_sync.py sync`。自动导入只扩充未标注候选，不能代替人工生成真值。
