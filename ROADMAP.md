@@ -69,14 +69,14 @@ Freehire 实测中，加 vLLM 后总数从 8,490 降至 246。要确认漏掉了
 
 ## 4. 产品化与每日运行
 
-首页和全部岗位页都提供可多选的职级与职业方向筛选器，默认全选，包括未知。职级包含 Intern、Entry、Mid、Senior、Staff、Senior Staff、Principal、Director、VP、Other、Unknown；方向包含 IC、Management、Unknown。Engineering Manager 归 Management，未说明级别时归 Unknown。筛选仅改变展示，无需重新抓取或推理。
+看板按公司、职级、城市、发布时间筛选，默认包含未注明职级的岗位。职级提供 New Grad、Mid / Senior、Staff+、Management 四组，管理岗单列。详情优先显示原始 JD，匹配依据可展开。
 
 第一版提供固定网址，云端任务在本地电脑关机时也能更新。首页展示过去 24 小时首次发现的岗位，区分首次发现时间和原始发布时间，显示最近成功更新时间及未完成抓取的公司。
 
 | 页面 | 功能 | 版本 |
 |---|---|---|
-| Today's Jobs | 新岗位、匹配理由、地点、原始申请链接、反馈 | MVP |
-| All Jobs | 搜索、过滤、排序、开放状态 | MVP |
+| Today's Jobs | 新岗位、匹配理由、地点、原始申请链接与 JD | MVP |
+| All Jobs | 开放职位搜索、过滤和排序 | MVP |
 | Companies | 公司来源、追踪状态、最近同步及岗位数 | MVP |
 | Discover / Saved Jobs | 审核候选公司、收藏和跟进 | 后续 |
 | Analytics / System Health | 招聘趋势、筛选效果、抓取失败和成本 | 后续 |

@@ -1,0 +1,39 @@
+// The build appends assets and the verified board identifiers to this module.
+async function original(id) {
+    const [slug,source,key,...rest]=id.split("/");
+    if(rest.length || !key || !/^[\w-]+$/.test(key) || !Object.hasOwn(boards,slug)) return null;
+    const board=boards[slug][source];
+    let url;
+    if(source==="freehire") url="https://freehire.me/api/v1/jobs/"+key;
+    else if(source==="greenhouse" && board && /^\d+$/.test(key))
+        url="https://boards-api.greenhouse.io/v1/boards/"+encodeURIComponent(board)+"/jobs/"+key;
+    else if(source==="ashby" && board)
+        url="https://api.ashbyhq.com/posting-api/job-board/"+encodeURIComponent(board);
+    else return null;
+    const res=await fetch(url,{redirect:"error",cf:{cacheTtl:600,cacheEverything:true}});
+    if(!res.ok) return null;
+    const raw=await res.json();
+    if(source==="ashby"){
+        const job=raw.jobs.find(j=>j.id===key);
+        return {plain:true,text:job?.descriptionPlain};
+    }
+    if(source==="greenhouse")return {encoded:true,text:raw.content};
+    return {text:(raw.data||raw).description};
+}
+
+export default {
+    async fetch(request){
+        const url=new URL(request.url);
+        if(url.pathname==="/description"){
+            try {
+                const value=await original(url.searchParams.get("id")||"");
+                if(value?.text)return Response.json(value,{headers:{"Cache-Control":"private, max-age=600"}});
+            } catch {}
+            return Response.json({error:"unavailable"},{status:502});
+        }
+        const path=url.pathname==="/"?"/index.html":url.pathname;
+        if(!Object.hasOwn(assets,path))return new Response("Not found",{status:404});
+        const [type,body]=assets[path];
+        return new Response(body,{headers:{"Content-Type":type+"; charset=utf-8","Cache-Control":"no-cache"}});
+    }
+};
