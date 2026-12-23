@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Infra Scout · 美国 AI 基础设施职位</title>
+<link rel="stylesheet" href="styles.css"><script defer src="app.js"></script>
+</head>
+<body>
+<header><div class="wrap bar">
+<strong><svg width="35" height="35" viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="10" fill="#105749"/><path d="M7 25 17 8h5L12 25zm9 0 7-12 3 5-4 7z" fill="#c7ff94"/><circle cx="28" cy="23" r="2.5" fill="white"/></svg>Infra Scout</strong>
+<nav><button data-tab="all">全部职位</button><button data-tab="today">今日新增</button><button data-tab="companies">公司</button></nav>
+<span id="sync">同步中…</span>
+</div></header>
+<main class="wrap">
+<div class="intro"><div><small>UNITED STATES　/　AI INFRA</small><h1 id="heading">职位看板</h1></div><span id="summary"></span></div>
+<details id="health" hidden></details>
+<div id="cards"></div>
+<section>
+<div class="tools">
+<label class="search"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><input id="query" placeholder="搜索职位、公司或地点" type="search" aria-label="搜索"></label>
+<div id="filters"></div>
+<button id="reset">重置</button>
+</div>
+<div class="caption"><b id="count" aria-live="polite">正在读取职位…</b><select id="sort" aria-label="排序"><option value="published">最近发布</option><option value="firstSeen">最近发现</option><option value="company">公司名称</option></select></div>
+<div id="rows"></div><div id="pages"></div>
+</section>
+<footer>Infra Scout　·　时间按本地时区显示，职位状态以招聘官网为准。</footer>
+</main>
+<dialog><form method="dialog"><button aria-label="关闭">×</button></form><article></article></dialog>
+</body></html>
