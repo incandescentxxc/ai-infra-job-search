@@ -42,8 +42,6 @@ function showFit(job, includeAdjacent) {
     return job.status==="open" && (job.fit==="strong_fit" || (includeAdjacent && job.fit==="adjacent"));
 }
 
-const priorityCities = ["San Francisco", "Mountain View", "Menlo Park", "Palo Alto", "New York", "Los Angeles"];
-
 function rankCities(rows, available = []) {
     const counts = new Map(available.map(city=>[city,0]));
     for (const row of rows) {
@@ -51,12 +49,16 @@ function rankCities(rows, available = []) {
             counts.set(city, (counts.get(city)||0)+1);
         }
     }
-    const priority = city => {
-        const index = priorityCities.indexOf(city);
-        return index < 0 ? priorityCities.length : index;
-    };
-    return [...counts.keys()].sort((a,b)=>priority(a)-priority(b) ||
-        counts.get(b)-counts.get(a) || a.localeCompare(b,"en")).map(city=>[city,counts.get(city)]);
+    return [...counts].sort(([a,n],[b,m])=>m-n || a.localeCompare(b,"en"));
+}
+
+function matchingCompanies(rows, includeAdjacent, places) {
+    const slugs = new Set();
+    for(const job of rows){
+        if(showFit(job,includeAdjacent) && (!places.length || job.cities.some(city=>places.includes(city))))
+            slugs.add(job.company);
+    }
+    return slugs;
 }
 
 function matchesTier(tier, selected) {
