@@ -1,0 +1,7 @@
+# Dashboard 更新记录
+
+按 UTC 记录成功发布的批次。手动执行不计入连续七天定时运行。失败批次见 Actions。费用基于 MODEL_COST.md 的标准价和成功请求用量估算，不含重试。新增调用按唯一请求计数。
+
+| 时间 | 触发 | 开放记录 | 异常或空来源 | 发现查询失败数 | 待精筛 | Jev 新增 | Luna 新增 | 估算美元 |
+|---|---|---:|---|---:|---:|---:|---:|---:|
+| [2026-12-23T04:17](https://github.com/incandescentxxc/ai-infra-job-search/actions/runs/51244933769) | workflow_dispatch | 1305 | anysphere, xai | 0 | 25 | 0 | 0 | 0.000000 |
