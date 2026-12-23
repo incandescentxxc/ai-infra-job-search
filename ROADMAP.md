@@ -111,3 +111,5 @@ Freehire 实测中，加 vLLM 后总数从 8,490 降至 246。要确认漏掉了
 - [x] 三页 Dashboard 与交互验收
 - [x] 云端调度与发布（运行验收见执行计划）
 - [ ] 连续七天日更验收
+
+连续运行阶段以 [运行记录](https://github.com/incandescentxxc/ai-infra-job-search/blob/dashboard-data/RUNS.md) 和 [Actions 历史](https://github.com/incandescentxxc/ai-infra-job-search/actions/workflows/dashboard.yml) 为依据，分别检查运行成功和实际覆盖。首次云端测试暴露出聚合来源限流，加入串行请求及重试。

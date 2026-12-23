@@ -7,6 +7,8 @@ from pathlib import Path
 import re
 import sqlite3
 import subprocess
+import threading
+import time
 from urllib.parse import urlencode
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -58,9 +60,18 @@ def fetch(company):
     return False
 
 
+FREEHIRE_LOCK = threading.Lock()
+
+
 def request(url):
-    response = subprocess.check_output(["curl", "-fsS", "--max-time", "35", "--retry", "1", url])
-    return json.loads(response)
+    command = ["curl", "-fsS", "--max-time", "35"]
+    if url.startswith("https://freehire.me/"):
+        # All workers share the same runner IP. Back off together on 429.
+        with FREEHIRE_LOCK:
+            time.sleep(1.1)
+            return json.loads(subprocess.check_output(command + [
+                "--retry", "4", "--retry-max-time", "120", url]))
+    return json.loads(subprocess.check_output(command + ["--retry", "1", url]))
 
 
 DEPARTMENTS = {

@@ -35,3 +35,7 @@ dashboard/ 是无构建依赖的静态站点。将目录内容与 feed.json 一�
 - 静态前端由私有 Sites 部署。公开 GitHub 仓库的独立 dashboard-data 分支仅持久化公开招聘摘要 feed.json 与脱敏分类缓存 labels.json。修改前端后需重新发布站点。日常数据更新无需重新部署。
 - [Dashboard refresh](https://github.com/incandescentxxc/ai-infra-job-search/actions/workflows/dashboard.yml) 每天 12:17 UTC 触发，也可在 main 手动运行。并发限制为一次，45 分钟超时。写入前检查来源、ID 和申请链接。任务中断时沿用上次成功的数据。单个来源失败会显示未确认。
 - 仓库 Secrets 中配置 TYPESAFE_API_KEY 和 OPENAI_API_KEY 时，每轮分别最多新增 500 个 Jev 和 150 个 Luna 分类请求，网络重试另计。未配置的服务只读旧缓存，新岗位待精筛，复核不足显示待确认。以 Actions 每次运行摘要追踪覆盖、缓存增量和积压，费用以服务商账单为准。
+
+## 运行验收
+
+Freehire 共用进程锁，每次请求前等待 1.1 秒，遇到限流由 curl 退避重试，最多重试 4 次。招聘板保持并行。每轮成功发布同步追加 dashboard-data/RUNS.md，失败运行查看 Actions 日志。估算依据 MODEL_COST.md 的标准价格，只统计本轮成功写入的新请求。手动运行验证链路，连续七天验收只统计不同 UTC 日期的定时任务。
