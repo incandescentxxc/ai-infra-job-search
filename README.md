@@ -6,7 +6,7 @@ A purpose-built job-search tool for **AI infrastructure, LLM infrastructure, and
 
 - Maintains a company track-list (`company-tracker/companies.md` for humans, `company-tracker/track_list.json` for the agent) of employers known to hire AI/LLM infra talent.
 - Searches each tracked company's open roles via portal CLIs (LinkedIn, freehire.me) or direct ATS APIs (Greenhouse, Ashby).
-- Classifies roles against an AI/LLM-infra-specific rubric: distinguishes genuine infra/inference/serving roles from adjacent-but-different roles (product engineering, security engineering, forward-deployed/customer-facing roles, research-scientist roles, and Staff-tier seniority) - by reading the actual job description, not just the title.
+- Classifies roles against an AI/LLM-infra-specific rubric: distinguishes genuine infra/inference/serving roles from adjacent-but-different roles (product engineering, security engineering, forward-deployed/customer-facing roles, and research-scientist roles) - by reading the actual job description, not just the title.
 - Batch-scores newly found roles so a human can triage a shortlist instead of reading every posting.
 - Aggregates prep signal across all high-fit postings: technical and soft skills reframed as what to prepare (not a relabeled requirements list), frequency stats ("N of M high-fit JDs mention X"), and named open-source projects/papers/techniques worth reading or building toward for interviews and project experience.
 
