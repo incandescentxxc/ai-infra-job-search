@@ -18,7 +18,7 @@ ASHBY = {
 }
 GREENHOUSE = {
     "anthropic": "anthropic", "databricks": "databricks", "together-ai": "togetherai",
-    "nebius": "nebius", "xai": "xai",
+    "nebius": "nebius", "xai": "spacex",
 }
 LARGE = {"aws", "google", "meta", "nvidia", "redhat", "databricks", "openai", "anthropic", "xai"}
 ALIASES = {"redhat": "red-hat", "aws": "amazon", "datology": "datologyai", "anysphere": "cursor"}
@@ -35,6 +35,11 @@ def catalog():
         for source, boards in (("ashby", ASHBY), ("greenhouse", GREENHOUSE)):
             if slug in boards:
                 company[source] = boards[slug]
+        if slug == "xai":
+            company.update(name="xAI / SpaceXSI", greenhouse_program="SpaceXSI",
+                           careers="https://job-boards.greenhouse.io/spacex")
+        if slug == "anysphere":
+            company["careers"] = "https://cursor.com/careers"
         companies.append(company)
     if len({c["slug"] for c in companies}) != len(companies):
         raise ValueError("Duplicate company slug")

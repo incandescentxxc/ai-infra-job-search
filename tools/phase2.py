@@ -17,6 +17,14 @@ DATABASE = STATE / "companies.sqlite"
 CATALOG = ROOT / "company-tracker" / "phase2.json"
 
 
+def has_program(job, program):
+    for field in job.get("metadata") or []:
+        if field.get("name") == "Program":
+            values = field.get("value")
+            return program in values if isinstance(values, list) else program == values
+    return False
+
+
 def fetch(company):
     slug = company["slug"]
     sources = []
@@ -43,6 +51,8 @@ def fetch(company):
                 jobs = list({j["public_slug"]: j for j in jobs}.values())
             else:
                 jobs = [j for j in data["jobs"] if j.get("isListed", True)]
+                if source == "greenhouse" and company.get("greenhouse_program"):
+                    jobs = [j for j in jobs if has_program(j, company["greenhouse_program"])]
                 total = len(jobs)
                 if not jobs:
                     continue
