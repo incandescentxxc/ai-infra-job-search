@@ -2,7 +2,8 @@
 
 按 UTC 记录成功发布的批次。手动执行不计入连续七天定时运行。失败批次见 Actions。费用基于 MODEL_COST.md 的标准价和成功请求用量估算，不含重试。新增调用按唯一请求计数。
 
-| 时间 | 触发 | 开放记录 | 异常或空来源 | 发现查询失败数 | 待精筛 | Jev 新增 | Luna 新增 | 估算美元 |
-|---|---|---:|---|---:|---:|---:|---:|---:|
-| [2026-12-23T04:17](https://github.com/incandescentxxc/ai-infra-job-search/actions/runs/51244933769) | workflow_dispatch | 1305 | anysphere, xai | 0 | 25 | 0 | 0 | 0.000000 |
-| [2026-12-23T04:29](https://github.com/incandescentxxc/ai-infra-job-search/actions/runs/51246731821) | workflow_dispatch | 1341 | anysphere | 0 | 0 | 0 | 0 | 0.000000 |
+| 时间 | 触发 | 开放记录 | 异常或空来源 | 发现查询失败数 | 待精筛 | Jev 新增 | Luna 新增 | 估算美元 | Jev 复用 | Luna 复用 | Jev 启用 | Luna 启用 |
+|---|---|---:|---|---:|---:|---:|---:|---:|---:|---:|---|---|
+| [2026-12-23T04:17](https://github.com/incandescentxxc/ai-infra-job-search/actions/runs/51244933769) | workflow_dispatch | 1305 | anysphere, xai | 0 | 25 | 0 | 0 | 0.000000 | — | — | — | — |
+| [2026-12-23T04:29](https://github.com/incandescentxxc/ai-infra-job-search/actions/runs/51246731821) | workflow_dispatch | 1341 | anysphere | 0 | 0 | 0 | 0 | 0.000000 | — | — | — | — |
+| [2026-12-23T04:35](https://github.com/incandescentxxc/ai-infra-job-search/actions/runs/51247809168) | workflow_dispatch | 1341 | anysphere | 0 | 1 | 0 | 0 | 0.000000 | 3005 | 717 | 否 | 否 |
