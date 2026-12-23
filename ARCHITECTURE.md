@@ -41,3 +41,7 @@ dashboard/ 是无构建依赖的静态站点。将目录内容与 feed.json 一�
 Freehire 共用进程锁，每次请求前等待 1.1 秒，遇到限流由 curl 退避重试，最多重试 4 次。招聘板保持并行。每轮成功发布同步追加 dashboard-data/RUNS.md，失败运行查看 Actions 日志。估算依据 MODEL_COST.md 的标准价格，只统计本轮成功写入的新请求。手动运行验证链路，连续七天验收只统计不同 UTC 日期的定时任务。
 
 上线核对时，运行记录的开放数按来源 ID 统计，界面会再合并多地点。2026-12-23 第二轮手动更新两者相差 5 条。排查时先核对 feed.json 的 updated 字段，再比较同一时点和同一筛选范围的数据。
+
+## 共享招聘板
+
+xAI 使用 [SpaceX 招聘板](https://job-boards.greenhouse.io/spacex) 的 Greenhouse 接口，显示名为 xAI / SpaceXSI。保留 xai 标识，仅当 metadata 中 Program 明确包含 SpaceXSI 才进入后续筛选。多个项目共用的岗位可保留。无匹配时尝试 Freehire，空结果不能触发批量关闭。Cursor 保持独立，不能因为正文提到产品名就把其他公司的职位计入。
