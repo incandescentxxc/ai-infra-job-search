@@ -34,10 +34,19 @@ test("unleveled roles follow every IC filter but never management alone",()=>{
     assert(matches("职级未注明",[]));
 });
 
-test("pinned cities followed by distinct job counts then alphabetically",()=>{
+test("cities sorted by distinct job counts with alphabetical ties",()=>{
     const rank=vm.runInNewContext(fs.readFileSync("dashboard/roles.js","utf8")+"\nrankCities");
     const rows=[{links:[{cities:["Austin","Seattle","San Francisco"]},{cities:["Austin"]}]},
                 {links:[{cities:["Seattle","Atlanta"]}]}];
     assert.deepEqual(JSON.parse(JSON.stringify(rank(rows,["New York"]))),
-        [["San Francisco",1],["New York",0],["Seattle",2],["Atlanta",1],["Austin",1]]);
+        [["Seattle",2],["Atlanta",1],["Austin",1],["San Francisco",1],["New York",0]]);
+});
+
+test("companies must have a visible opening in a selected city",()=>{
+    const match=vm.runInNewContext(fs.readFileSync("dashboard/roles.js","utf8")+"\nmatchingCompanies");
+    const job={company:"a",status:"open",fit:"strong_fit",cities:["Seattle","New York"]};
+    const rows=[job,job,{...job,company:"b",fit:"adjacent"},{...job,company:"c",status:"closed"}];
+    assert.deepEqual([...match(rows,false,[])],["a"]);
+    assert.deepEqual([...match(rows,true,["New York"])],["a","b"]);
+    assert.deepEqual([...match(rows,true,["Boston"])],[]);
 });

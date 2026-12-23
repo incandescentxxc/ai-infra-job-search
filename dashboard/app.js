@@ -18,11 +18,11 @@ function setup(next="all",company=""){
     tab=next;
     document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("active",b.dataset.tab===tab));
     $("#heading").textContent=companyView()?"追踪公司":tab==="today"?"今日新增":"职位看板";
-    $("#summary").textContent=companyView()?"本轮发现 "+data.discovered+" 家候选公司，尚未核验":tab==="today"?"过去 24 小时首次发现 · 仅开放岗位":data.companies.length+" 家公司 · 美国岗位 · 全职级";
+    $("#summary").textContent=companyView()?"本轮发现 "+data.discovered+" 家候选公司，尚未核验":tab==="today"?"过去 24 小时首次发现 · 仅开放岗位":"追踪 "+data.companies.length+" 家公司 · 美国岗位 · 全职级";
     $("#query").value="";
     $("#query").placeholder=companyView()?"搜索公司或来源":"搜索职位、公司或地点";
     $("#sort").hidden=companyView();
-    $("#filters").innerHTML=companyView()?"":options("company",[["","所有公司"],...Object.values(companies).sort((a,b)=>a.name.localeCompare(b.name)).map(c=>[c.slug,c.name])])+
+    $("#filters").innerHTML=companyView()?"":options("company",[["","所有公司"]])+
         multiple("level","职级",tiers)+
         multiple("city","城市",rankCities(jobs).map(([city])=>city))+
         options("age",[["","发布时间"],["1","24 小时内"],["7","近 7 天"],["30","近 30 天"]]);
@@ -35,11 +35,11 @@ function setup(next="all",company=""){
             pop.firstChild.oninput=e=>{
                 const input=e.target.value.trim().toLowerCase();
                 const term=input==="la"?"los angeles":input;
-                for(const row of pop.querySelectorAll("label"))row.hidden=!row.textContent.toLowerCase().includes(term);
+                for(const row of pop.querySelectorAll("label"))row.hidden=!row.querySelector("input").value.toLowerCase().includes(term);
             };
         }
     }
-    if(company) $("#company").value=company;
+    if(company) $("#company").add(new Option(companies[company].name,company,true,true));
     render();
 }
 function group(rows){
@@ -71,21 +71,30 @@ function render(){
         const n=[levels,places][i].length;
         s.textContent=s.dataset.name+(n?" · "+n:"");
     });
-    const matches=(id,v)=>!$(id)?.value || $(id).value===v;
-    const candidates=data.jobs.filter(j=>
+    const base=data.jobs.filter(j=>
         j.status==="open" && (tab!=="today" || recent(j.firstSeen,1)) &&
-        matches("#company",j.company) &&
         matchesTier(j.tier,levels)&&
         (!$("#age").value||recent(j.published,+$("#age").value))&&
         [companies[j.company].name,j.location,j.title,...j.departments].join(" ").toLowerCase().includes(q));
+    // Each dropdown uses the other active filters but excludes its own selection.
+    const allowed=matchingCompanies(base,include,places);
+    const select=$("#company"), previous=select.value;
+    const choices=data.companies.filter(c=>allowed.has(c.slug)).sort((a,b)=>a.name.localeCompare(b.name));
+    select.replaceChildren(new Option("所有公司",""),...choices.map(c=>new Option(c.name,c.slug)));
+    select.value=allowed.has(previous)?previous:"";
+    const candidates=base.filter(j=>!select.value||j.company===select.value);
     // Count distinct roles before applying the city filter so multi-selection stays stable.
     const cityInputs=[...document.querySelectorAll('input[name="city"]')];
     const byCity=new Map(cityInputs.map(input=>[input.value,input]));
     const ranked=rankCities(group(candidates.filter(j=>showFit(j,include))),[...byCity.keys()]);
     ranked.forEach(([city,count],index)=>{
         const input=byCity.get(city),row=input.parentElement;
-        if(!row.querySelector("span"))row.append(document.createElement("span"));
-        row.querySelector("span").textContent=count;
+        if(!row.querySelector("span")){
+            const name=document.createElement("span");
+            name.textContent=city;
+            row.replaceChildren(input,name,document.createElement("span"));
+        }
+        row.lastElementChild.textContent=count;
         input.disabled=!count&&!input.checked;
         const current=row.parentElement.children[index+1]; // Search input comes first.
         if(current!==row)row.parentElement.insertBefore(row,current||null);
@@ -117,7 +126,7 @@ function draw(){
     $("#count").textContent=visible.length+(companyView()?" 家公司":" 个职位");
     const heads=companyView()?["公司","来源","开放职位","覆盖情况","最近同步"]:["职位 / 公司","地点","职级","匹配度","发布日期"];
     $("#rows").innerHTML=visible.length?'<div class="row head">'+heads.map(h=>'<span>'+h+'</span>').join("")+'</div>'+
-        visible.slice(start,start+size).map((v,i)=>'<button class="row" data-index="'+(start+i)+'">'+(companyView()?companyRow(v):jobRow(v))+'<span class="arrow">›</span></button>').join(""):
+        visible.slice(start,start+size).map((v,i)=>'<button class="row" data-index="'+(start+i)+'" '+(companyView()&&!v.total?"disabled":"")+' >'+(companyView()?companyRow(v):jobRow(v))+'<span class="arrow">›</span></button>').join(""):
         '<div class="empty">没有符合条件的结果。<button id="clear">查看全部职位 →</button></div>';
     $("#pages").innerHTML=visible.length<=size?"":'<button data-page="-1" '+(page?"":"disabled")+'>上一页</button>'+(page+1)+' / '+Math.ceil(visible.length/size)+'<button data-page="1" '+(start+size>=visible.length?"disabled":"")+'>下一页</button>';
 }
