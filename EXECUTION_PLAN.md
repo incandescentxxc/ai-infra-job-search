@@ -21,3 +21,9 @@
 ## 07 招聘来源修复
 
 首轮云端回放后检查空来源。SpaceX 公开招聘板实测 3,628 条，按 Program 筛出 SpaceXSI 的 411 条，经美国地点及粗筛规则保留 72 条，按输入去重后新增 63 次 Jev 和 2 次 Luna。测试覆盖多项目、同名字段误判和缺失时的回退。
+
+[来源修复 #8](https://github.com/incandescentxxc/ai-infra-job-search/pull/8) 已合并。[第三轮手动运行](https://github.com/incandescentxxc/ai-infra-job-search/actions/runs/51246731821) 验证了 1,330 个开放岗位和零积压，xAI 去重后 23 个。新增分类由本机处理，云端只复用了缓存。
+
+## 08 自动归档
+
+每次发布前生成七天报告，归档来源缺口、缓存、分类启用和估算费用。已通过手动执行、同日重复、断档、完整周的测试。06b 的实际连续运行验收仍待完成。

@@ -36,8 +36,14 @@ jobs:
           TYPESAFE_API_KEY: ${{ secrets.TYPESAFE_API_KEY }}
         run: |
           limits=()
-          if [[ -n "$TYPESAFE_API_KEY" ]]; then limits+=(--jev 500); fi
-          if [[ -n "$OPENAI_API_KEY" ]]; then limits+=(--luna 150); fi
+          if [[ -n "$TYPESAFE_API_KEY" ]]; then
+            limits+=(--jev 500)
+            echo "JEV_ENABLED=true" >> "$GITHUB_ENV"
+          fi
+          if [[ -n "$OPENAI_API_KEY" ]]; then
+            limits+=(--luna 150)
+            echo "LUNA_ENABLED=true" >> "$GITHUB_ENV"
+          fi
           python3 tools/daily.py --fetch "${limits[@]}"
       - name: Validate and publish summaries
         run: |
@@ -48,6 +54,6 @@ jobs:
           cd published
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add -- feed.json labels.json RUNS.md
+          git add -- feed.json labels.json RUNS.md WEEK.md
           git commit -m "Refresh job summaries for $(date -u +%F)"
           git push origin HEAD:dashboard-data

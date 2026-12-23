@@ -1,12 +1,13 @@
 """Validate the daily export and report public operational metrics."""
 from collections import Counter
+from datetime import date
 from pathlib import Path
 import json
-
 import os
 
 from daily import DAILY, catalog, luna
 from model_cache import FILE
+from scheduled import report
 
 feed = json.loads((DAILY / "feed.json").read_text())
 companies = feed["companies"]
@@ -51,7 +52,31 @@ url = "https://github.com/incandescentxxc/ai-infra-job-search/actions/runs/" + r
 trigger = os.environ.get("GITHUB_EVENT_NAME", "local")
 issues = ", ".join(c["slug"] for c in companies if c["health"] in ("failed", "unverified"))
 count = sum(j["status"] == "open" for j in jobs)
+# Extend earlier ledger rows without guessing their cache counts or settings.
+ledger = history.read_text()
+if "Jev 复用" not in ledger:
+    columns = " Jev 复用 | Luna 复用 | Jev 启用 | Luna 启用 |"
+    lines = []
+    for line in ledger.splitlines():
+        if line.startswith("| 时间"):
+            line += columns
+        elif line.startswith("|---"):
+            line += "---:|---:|---|---|"
+        elif line.startswith("| ["):
+            line += " — |" * 4
+        lines.append(line)
+    history.write_text("\n".join(lines) + "\n")
+reused = []
+for model, filename in (("jev", "predictions.json"), ("luna", "comparison.json")):
+    total = len(json.loads((DAILY / filename).read_text()))
+    reused.append(total - len(added[model]))
+jev_enabled = "是" if os.getenv("JEV_ENABLED") == "true" else "否"
+luna_enabled = "是" if os.getenv("LUNA_ENABLED") == "true" else "否"
 with history.open("a") as out:
     out.write(f"| [{feed['updated'][:16]}]({url}) | {trigger} | {count} | {issues or '—'} | "
               f"{len(feed['discoveryErrors'])} | {feed['pending']} | {len(added['jev'])} | "
-              f"{len(added['luna'])} | {cost:.6f} |\n")
+              f"{len(added['luna'])} | {cost:.6f} | "
+              f"{reused[0]} | {reused[1]} | {jev_enabled} | {luna_enabled} |\n")
+summary = report(history.read_text(), date.fromisoformat(feed["updated"][:10]))
+history.with_name("WEEK.md").write_text(summary)
+print("\n" + summary)

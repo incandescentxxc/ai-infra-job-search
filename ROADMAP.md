@@ -117,3 +117,5 @@ Freehire 实测中，加 vLLM 后总数从 8,490 降至 246。要确认漏掉了
 2026-12-23 UTC 已完成两轮手动刷新验证。后续优先补齐新岗位云端分类、Cursor 和 xAI 数据来源，并完成连续七天验收。
 
 已补充 SpaceXSI 的独立项目筛选。Cursor 的[官方招聘页](https://cursor.com/careers)检查时没有列出开放岗位，仍保留跟踪和空结果告警。
+
+[七天运行报告](https://github.com/incandescentxxc/ai-infra-job-search/blob/dashboard-data/WEEK.md)随下一轮成功发布生成。验收时同时检查定时发布连续性、待筛积压、模型启用状态、复用量和费用。

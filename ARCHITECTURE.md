@@ -45,3 +45,7 @@ Freehire 共用进程锁，每次请求前等待 1.1 秒，遇到限流由 curl 
 ## 共享招聘板
 
 xAI 使用 [SpaceX 招聘板](https://job-boards.greenhouse.io/spacex) 的 Greenhouse 接口，显示名为 xAI / SpaceXSI。保留 xai 标识，仅当 metadata 中 Program 明确包含 SpaceXSI 才进入后续筛选。多个项目共用的岗位可保留。无匹配时尝试 Freehire，空结果不能触发批量关闭。Cursor 保持独立，不能因为正文提到产品名就把其他公司的职位计入。
+
+## 连续七天报告
+
+每轮成功发布时，tools/health.py 将运行记录和 WEEK.md 一起提交到 dashboard-data。tools/scheduled.py 按 UTC 发布日期分组，只计 schedule，同一天保留最后一次。当天尚无定时发布时统计到前一天。失败或缺失的批次需查 Actions，连续天数不代表模型质量或公司覆盖。复用量为本轮已判断记录数减新增唯一请求数，包含同一轮重复输入。模型启用列来自工作流是否启用了对应额度，不显示凭据。历史缺失的字段以破折号标注。
