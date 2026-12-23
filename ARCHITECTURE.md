@@ -57,3 +57,5 @@ xAI 使用 [SpaceX 招聘板](https://job-boards.greenhouse.io/spacex) 的 Green
 ## 开发者数据边界
 
 tools/review.py 在本机 127.0.0.1:8770 单独提供 tools/review.html，校验 Host 和写请求的 Origin。该页面、人工标签和完整 JD 不随用户站点发布。适合个人可信机器，无多用户身份系统。SQLite 与 JSONL 置于 Git 忽略目录。tools/evaluate.py 冻结人工标签和独立输入，按 ID 离线计分。详见 [标注与评测指南](EVALUATION.md)。
+
+rankCities 固定常用城市次序，其余按当前范围内去重岗位量降序，同数按字母顺序。计算时忽略城市本身的选择，避免多选时列表跳动。matchesTier 仅在单选 Management 时排除未注明职级的岗位。没有把未注明职级改写为某个已知级别。
