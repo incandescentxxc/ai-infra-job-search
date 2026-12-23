@@ -19,3 +19,9 @@ Python 3.11+ 和 curl，无第三方 Python 依赖。入口为 `python3 tools/da
 - 公司集合来自 track_list.json 的 active 项和 phase2.json 的实验公司。每次对 Freehire 执行美国近七天的关键词及 vLLM 技能查询。新公司进入独立候选池，验证后才写进配置。
 - 招聘板优先 Ashby 和 Greenhouse，退回 Freehire 时限定美国近 30 天，翻页读取。快照和 SQLite 在 scrape_state/phase2/。空的聚合搜索结果不能证明公司停止招聘。
 - 小公司按工程部门或技术标题筛选。大型企业增加专项标题和 JD 技术词召回。无职级排除。Jev 使用 tools/jev_request.json；Luna 仅处理有标记的岗位，独立读取同一份正文，不接收上游结论。缓存按请求内容寻址。实验脚本保留离线回放入口，日更输出在 daily/ 子目录。
+
+## 增量导出
+
+依次运行 `python3 tools/daily.py`、`python3 tools/feed.py`，输出 daily/feed.json。首见时间采用公司快照时间，重新开放时重新计算。详情变动且未重新分类时标记待核实。相同公司、标题和正文生成同一 signature，供界面合并地点。只有完整、同源的招聘板才确认下线，部分结果显示未确认。
+
+跨运行器可先在 daily/ 放入上次的 feed.json 和 labels.json，再运行 `python3 tools/model_cache.py --restore`。导出后运行 `python3 tools/model_cache.py` 保存分类缓存。缓存只保留请求摘要、标签、置信度、输入量、复核理由和证据验证状态。公开分支不可存放原始响应、完整 JD 或个人反馈。
