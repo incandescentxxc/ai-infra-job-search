@@ -41,3 +41,25 @@ function cities(location) {
 function showFit(job, includeAdjacent) {
     return job.status==="open" && (job.fit==="strong_fit" || (includeAdjacent && job.fit==="adjacent"));
 }
+
+const priorityCities = ["San Francisco", "Mountain View", "Menlo Park", "Palo Alto", "New York", "Los Angeles"];
+
+function rankCities(rows, available = []) {
+    const counts = new Map(available.map(city=>[city,0]));
+    for (const row of rows) {
+        for (const city of new Set(row.links.flatMap(job=>job.cities))) {
+            counts.set(city, (counts.get(city)||0)+1);
+        }
+    }
+    const priority = city => {
+        const index = priorityCities.indexOf(city);
+        return index < 0 ? priorityCities.length : index;
+    };
+    return [...counts.keys()].sort((a,b)=>priority(a)-priority(b) ||
+        counts.get(b)-counts.get(a) || a.localeCompare(b,"en")).map(city=>[city,counts.get(city)]);
+}
+
+function matchesTier(tier, selected) {
+    return !selected.length || selected.includes(tier) ||
+        (tier==="职级未注明" && selected.some(level=>level!=="Management"));
+}

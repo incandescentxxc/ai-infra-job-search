@@ -24,14 +24,17 @@ function setup(next="all",company=""){
     $("#sort").hidden=companyView();
     $("#filters").innerHTML=companyView()?"":options("company",[["","所有公司"],...Object.values(companies).sort((a,b)=>a.name.localeCompare(b.name)).map(c=>[c.slug,c.name])])+
         multiple("level","职级",tiers)+
-        multiple("city","城市",[...new Set(jobs.flatMap(j=>j.links.flatMap(l=>l.cities)))].sort())+
+        multiple("city","城市",rankCities(jobs).map(([city])=>city))+
         options("age",[["","发布时间"],["1","24 小时内"],["7","近 7 天"],["30","近 30 天"]]);
     if(!companyView()){
+        $('input[name="level"]').closest(".pop").insertAdjacentHTML("beforeend",
+            '<div class="tier-hint">选择非管理岗时，默认包含职级未注明的岗位。</div>');
         const pop=$('input[name="city"]')?.closest(".pop");
         if(pop){
             pop.insertAdjacentHTML("afterbegin",'<input class="city-search" type="search" placeholder="搜索城市" aria-label="搜索城市">');
             pop.firstChild.oninput=e=>{
-                const term=e.target.value.trim().toLowerCase();
+                const input=e.target.value.trim().toLowerCase();
+                const term=input==="la"?"los angeles":input;
                 for(const row of pop.querySelectorAll("label"))row.hidden=!row.textContent.toLowerCase().includes(term);
             };
         }
@@ -69,12 +72,25 @@ function render(){
         s.textContent=s.dataset.name+(n?" · "+n:"");
     });
     const matches=(id,v)=>!$(id)?.value || $(id).value===v;
-    const filtered=group(data.jobs.filter(j=>
+    const candidates=data.jobs.filter(j=>
         j.status==="open" && (tab!=="today" || recent(j.firstSeen,1)) &&
         matches("#company",j.company) &&
-        (!levels.length||levels.includes(j.tier))&&(!places.length||j.cities.some(c=>places.includes(c)))&&
+        matchesTier(j.tier,levels)&&
         (!$("#age").value||recent(j.published,+$("#age").value))&&
-        [companies[j.company].name,j.location,j.title,...j.departments].join(" ").toLowerCase().includes(q)));
+        [companies[j.company].name,j.location,j.title,...j.departments].join(" ").toLowerCase().includes(q));
+    // Count distinct roles before applying the city filter so multi-selection stays stable.
+    const cityInputs=[...document.querySelectorAll('input[name="city"]')];
+    const byCity=new Map(cityInputs.map(input=>[input.value,input]));
+    const ranked=rankCities(group(candidates.filter(j=>showFit(j,include))),[...byCity.keys()]);
+    ranked.forEach(([city,count],index)=>{
+        const input=byCity.get(city),row=input.parentElement;
+        if(!row.querySelector("span"))row.append(document.createElement("span"));
+        row.querySelector("span").textContent=count;
+        input.disabled=!count&&!input.checked;
+        const current=row.parentElement.children[index+1]; // Search input comes first.
+        if(current!==row)row.parentElement.insertBefore(row,current||null);
+    });
+    const filtered=group(candidates.filter(j=>!places.length||j.cities.some(c=>places.includes(c))));
     $("#strong-count").textContent=filtered.filter(j=>j.fit==="strong_fit").length;
     $("#extra").textContent="+"+filtered.filter(j=>j.fit==="adjacent").length;
     const key=$("#sort").value;

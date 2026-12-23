@@ -22,3 +22,22 @@ test("public scope is strong by default and never includes review or closed role
         assert.equal(show({fit:"strong_fit",status:"closed"},expanded),false);
     }
 });
+
+test("unleveled roles follow every IC filter but never management alone",()=>{
+    const matches=vm.runInNewContext(fs.readFileSync("dashboard/roles.js","utf8")+"\nmatchesTier");
+    for(const level of ["New Grad","Mid / Senior","Staff+"]){
+        assert(matches("职级未注明",[level]));
+        assert(matches("职级未注明",[level,"Management"]));
+        assert(!matches("Management",[level]));
+    }
+    assert(!matches("职级未注明",["Management"]));
+    assert(matches("职级未注明",[]));
+});
+
+test("pinned cities followed by distinct job counts then alphabetically",()=>{
+    const rank=vm.runInNewContext(fs.readFileSync("dashboard/roles.js","utf8")+"\nrankCities");
+    const rows=[{links:[{cities:["Austin","Seattle","San Francisco"]},{cities:["Austin"]}]},
+                {links:[{cities:["Seattle","Atlanta"]}]}];
+    assert.deepEqual(JSON.parse(JSON.stringify(rank(rows,["New York"]))),
+        [["San Francisco",1],["New York",0],["Seattle",2],["Atlanta",1],["Austin",1]]);
+});
