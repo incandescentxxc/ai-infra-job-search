@@ -1,0 +1,230 @@
+[
+  {
+    "name": "AI21 Labs",
+    "category": "模型研发与训练",
+    "slug": "ai21-labs"
+  },
+  {
+    "name": "Reflection",
+    "category": "模型研发与训练",
+    "slug": "reflection",
+    "ashby": "reflectionai"
+  },
+  {
+    "name": "adaption",
+    "category": "模型研发与训练",
+    "slug": "adaption",
+    "ashby": "adaption"
+  },
+  {
+    "name": "Prior Labs",
+    "category": "模型研发与训练",
+    "slug": "prior-labs",
+    "ashby": "prior-labs"
+  },
+  {
+    "name": "Bretton AI",
+    "category": "模型研发与训练",
+    "slug": "bretton-ai",
+    "ashby": "brettonai"
+  },
+  {
+    "name": "Snorkel AI",
+    "category": "模型研发与训练",
+    "slug": "snorkel-ai",
+    "greenhouse": "snorkelai"
+  },
+  {
+    "name": "Inferact",
+    "category": "推理与服务平台",
+    "slug": "inferact",
+    "ashby": "inferact"
+  },
+  {
+    "name": "Inworld AI",
+    "category": "推理与服务平台",
+    "slug": "inworld-ai"
+  },
+  {
+    "name": "PaleBlueDot AI",
+    "category": "推理与服务平台",
+    "slug": "palebluedot-ai"
+  },
+  {
+    "name": "true foundry",
+    "category": "推理与服务平台",
+    "slug": "true-foundry",
+    "greenhouse": "truefoundry"
+  },
+  {
+    "name": "OpenRouter",
+    "category": "推理与服务平台",
+    "slug": "openrouter",
+    "ashby": "openrouter"
+  },
+  {
+    "name": "ScaleDown",
+    "category": "推理与服务平台",
+    "slug": "scaledown"
+  },
+  {
+    "name": "Parasail",
+    "category": "推理与服务平台",
+    "slug": "parasail",
+    "ashby": "parasail"
+  },
+  {
+    "name": "CoreWeave",
+    "category": "算力与 GPU 云",
+    "slug": "coreweave",
+    "greenhouse": "coreweave",
+    "large_company": true
+  },
+  {
+    "name": "Crusoe",
+    "category": "算力与 GPU 云",
+    "slug": "crusoe",
+    "ashby": "crusoe",
+    "large_company": true
+  },
+  {
+    "name": "GMI Cloud",
+    "category": "算力与 GPU 云",
+    "slug": "gmi-cloud",
+    "ashby": "gmi-cloud"
+  },
+  {
+    "name": "IREN",
+    "category": "算力与 GPU 云",
+    "slug": "iren"
+  },
+  {
+    "name": "TensorWave",
+    "category": "算力与 GPU 云",
+    "slug": "tensorwave",
+    "ashby": "tensorwave"
+  },
+  {
+    "name": "The San Francisco Compute Company",
+    "category": "算力与 GPU 云",
+    "slug": "the-san-francisco-compute-company",
+    "ashby": "sfcompute"
+  },
+  {
+    "name": "Vultr",
+    "category": "算力与 GPU 云",
+    "slug": "vultr"
+  },
+  {
+    "name": "AMD",
+    "category": "芯片与加速系统",
+    "slug": "amd",
+    "large_company": true
+  },
+  {
+    "name": "Intel",
+    "category": "芯片与加速系统",
+    "slug": "intel",
+    "large_company": true
+  },
+  {
+    "name": "Cerebras",
+    "category": "芯片与加速系统",
+    "slug": "cerebras",
+    "ashby": "cerebras"
+  },
+  {
+    "name": "Groq",
+    "category": "芯片与加速系统",
+    "slug": "groq"
+  },
+  {
+    "name": "Tenstorrent",
+    "category": "芯片与加速系统",
+    "slug": "tenstorrent",
+    "greenhouse": "tenstorrent"
+  },
+  {
+    "name": "Qualcomm",
+    "category": "芯片与加速系统",
+    "slug": "qualcomm",
+    "large_company": true
+  },
+  {
+    "name": "Etched",
+    "category": "芯片与加速系统",
+    "slug": "etched",
+    "ashby": "Etched"
+  },
+  {
+    "name": "MatX",
+    "category": "芯片与加速系统",
+    "slug": "matx",
+    "ashby": "matx"
+  },
+  {
+    "name": "DensityAI",
+    "category": "芯片与加速系统",
+    "slug": "densityai",
+    "greenhouse": "densityai"
+  },
+  {
+    "name": "Axelera AI",
+    "category": "芯片与加速系统",
+    "slug": "axelera-ai",
+    "ashby": "axelera"
+  },
+  {
+    "name": "Velaura AI",
+    "category": "芯片与加速系统",
+    "slug": "velaura-ai"
+  },
+  {
+    "name": "NormalComputing",
+    "category": "芯片与加速系统",
+    "slug": "normal-computing",
+    "ashby": "NormalComputing"
+  },
+  {
+    "name": "Microsoft",
+    "category": "大型模型或云平台团队",
+    "slug": "microsoft",
+    "large_company": true
+  },
+  {
+    "name": "Apple",
+    "category": "大型模型或云平台团队",
+    "slug": "apple",
+    "large_company": true
+  },
+  {
+    "name": "Tencent",
+    "category": "大型模型或云平台团队",
+    "slug": "tencent",
+    "large_company": true
+  },
+  {
+    "name": "IBM",
+    "category": "大型模型或云平台团队",
+    "slug": "ibm",
+    "large_company": true
+  },
+  {
+    "name": "Oracle",
+    "category": "大型模型或云平台团队",
+    "slug": "oracle",
+    "large_company": true
+  },
+  {
+    "name": "Salesforce",
+    "category": "大型模型或云平台团队",
+    "slug": "salesforce",
+    "large_company": true
+  },
+  {
+    "name": "TikTok",
+    "category": "大型模型或云平台团队",
+    "slug": "tik-tok",
+    "large_company": true
+  }
+]

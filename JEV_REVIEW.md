@@ -1,0 +1,317 @@
+# Jev 复核队列
+
+共 302 条。每条依次展示公司、职位、原始分类、置信度、复核原因。职能或标题冲突优先。详见[规则和 Prompt](JEV_RESULTS.md)。
+
+## strong_fit（44）
+
+- TensorWave · [Senior Network Engineer - Operations](<https://jobs.ashbyhq.com/TensorWave/c6f45513-a616-457a-9e4e-d0bcbbcf8882>) · strong_fit · 0.33 · 低置信度、高匹配与职能信号冲突
+- IREN · [Director, Cloud Platform Operations](<https://freehire.me/api/v1/go/director-cloud-platform-operations-iren-gi2cejht?src=web>) · strong_fit · 0.40 · 低置信度、高匹配与职能信号冲突
+- CoreWeave · [Senior Specialist Field Engineer - AI Training and HPC](<https://coreweave.com/careers/job?4412177006&board=coreweave&gh_jid=4412177006>) · strong_fit · 0.56 · 低置信度、高匹配与职能信号冲突
+- Oracle · [Principal Network Developer -AI Network Operations](<https://freehire.me/api/v1/go/principal-network-developer-ai-network-operations-oracle-corporation-o7dlesyu?src=web>) · strong_fit · 0.69 · 高匹配与职能信号冲突
+- CoreWeave · [Senior Specialist Field Engineer - Compute Infrastructure](<https://coreweave.com/careers/job?4688589006&board=coreweave&gh_jid=4688589006>) · strong_fit · 0.72 · 高匹配与职能信号冲突
+- Apple · [Mgr, Engineering Program Management, AI Platforms & Infrastructure](<https://freehire.me/api/v1/go/mgr-engineering-program-management-ai-platforms-infrastructure-apple-evbxgeiq?src=web>) · strong_fit · 0.83 · 高匹配与职能信号冲突
+- CoreWeave · [Senior Specialist Field Engineer - Networking](<https://coreweave.com/careers/job?4568528006&board=coreweave&gh_jid=4568528006>) · strong_fit · 0.85 · 高匹配与职能信号冲突
+- Microsoft · [Senior Security Software Engineer](<https://freehire.me/api/v1/go/senior-security-software-engineer-microsoft-4xvup2rt?src=web>) · strong_fit · 0.95 · 高匹配与职能信号冲突
+- Apple · [Manager, Engineering Program Management - Apple Services Engineering / AI Inference](<https://freehire.me/api/v1/go/manager-engineering-program-management-apple-services-engineering-ai-inference-apple-rheyezgb?src=web>) · strong_fit · 0.96 · 高匹配与职能信号冲突
+- Apple · [AIML - Machine Learning Engineer, Foundation Models](<https://freehire.me/api/v1/go/aiml-machine-learning-engineer-foundation-models-apple-dgyzrhlu?src=web>) · strong_fit · 0.15 · 低置信度
+- Apple · [Staff Software Engineer, Evaluation Data and Analytics - AI Evaluation Platform](<https://freehire.me/api/v1/go/staff-software-engineer-evaluation-data-and-analytics-ai-evaluation-platform-apple-buglqwoa?src=web>) · strong_fit · 0.19 · 低置信度
+- Apple · [Core Compute Engineering Manager - Apple Cloud and Data Intelligence](<https://freehire.me/api/v1/go/core-compute-engineering-manager-apple-cloud-and-data-intelligence-apple-inc-5ehtjvv4?src=web>) · strong_fit · 0.24 · 低置信度
+- Apple · [Core Compute Engineering Manager - Apple Cloud and Data Intelligence](<https://freehire.me/api/v1/go/core-compute-engineering-manager-apple-cloud-and-data-intelligence-apple-plnhmy6n?src=web>) · strong_fit · 0.27 · 低置信度
+- Cerebras · [Sr. Network Development Engineer](<https://jobs.ashbyhq.com/cerebras/b1026ed1-1134-48cc-a8ad-780241ca7651>) · strong_fit · 0.28 · 低置信度
+- Etched · [Electrical Engineer, Hardware Systems](<https://jobs.ashbyhq.com/Etched/61860739-5aa9-4f64-920d-f4c1cca71af8>) · strong_fit · 0.29 · 低置信度
+- Etched · [Infrastructure Software Engineer](<https://jobs.ashbyhq.com/Etched/1c03c13b-6f2e-44e7-b5bd-b7628412f8b9>) · strong_fit · 0.31 · 低置信度
+- Axelera AI · [Director - Hardware Engineering, AI Infrastructure Systems](<https://jobs.ashbyhq.com/axelera/0122a0ab-3f54-4ade-a21f-4e30425e1aa2>) · strong_fit · 0.33 · 低置信度
+- Apple · [Software Engineer, OS and System Services](<https://freehire.me/api/v1/go/software-engineer-os-and-system-services-apple-5zftcshk?src=web>) · strong_fit · 0.35 · 低置信度
+- Groq · [Sr. Software Engineer, Full Stack](<https://freehire.me/api/v1/go/sr-software-engineer-full-stack-groq-afov22zs?src=web>) · strong_fit · 0.36 · 低置信度
+- CoreWeave · [Principal White Space Design Engineer](<https://coreweave.com/careers/job?4734721006&board=coreweave&gh_jid=4734721006>) · strong_fit · 0.40 · 低置信度
+- Apple · [Staff Machine Learning Research Engineer, AI Evaluation Platform](<https://freehire.me/api/v1/go/staff-machine-learning-research-engineer-ai-evaluation-platform-apple-xnztyzly?src=web>) · strong_fit · 0.40 · 低置信度
+- Microsoft · [Principal Software Engineer](<https://freehire.me/api/v1/go/principal-software-engineer-microsoft-4fo7wy6d?src=web>) · strong_fit · 0.40 · 低置信度
+- Apple · [Senior Software Engineer, Apple Data Platform](<https://freehire.me/api/v1/go/senior-software-engineer-apple-data-platform-apple-yhfjhwlm?src=web>) · strong_fit · 0.41 · 低置信度
+- Salesforce · [Lead AI Engineer - Agent Optimization & RL](<https://freehire.me/api/v1/go/lead-ai-engineer-agent-optimization-rl-salesforce-vtlb7pom?src=web>) · strong_fit · 0.43 · 低置信度
+- Apple · [Software Engineer (Framework Solutions), AI & Data Platforms (AiDP)](<https://freehire.me/api/v1/go/software-engineer-framework-solutions-ai-data-platforms-aidp-apple-sv75bcuo?src=web>) · strong_fit · 0.43 · 低置信度
+- TikTok · [Machine Learning Engineer - Intern (TikTok BRIC) - 2027 Start (PhD)](<https://freehire.me/api/v1/go/machine-learning-engineer-intern-tiktok-bric-2027-start-phd-tiktok-2as5xzrh?src=web>) · strong_fit · 0.44 · 低置信度
+- CoreWeave · [Engineering Manager, Object Storage (Caching)](<https://coreweave.com/careers/job?4732097006&board=coreweave&gh_jid=4732097006>) · strong_fit · 0.45 · 低置信度
+- TensorWave · [Senior Manager, Network Monitoring](<https://jobs.ashbyhq.com/TensorWave/313be161-1708-4c1b-8b77-94028c64d6ae>) · strong_fit · 0.45 · 低置信度
+- Intel · [Research PhD Intern - AI Systems](<https://freehire.me/api/v1/go/research-phd-intern-ai-systems-intel-gfr5pbup?src=web>) · strong_fit · 0.47 · 低置信度
+- CoreWeave · [Senior Network Engineer, Data Center](<https://coreweave.com/careers/job?4733490006&board=coreweave&gh_jid=4733490006>) · strong_fit · 0.47 · 低置信度
+- GMI Cloud · [Infra Network Operation Engineer](<https://jobs.ashbyhq.com/gmi-cloud/f16dc634-cee3-4ccf-af48-03213f2dea8d>) · strong_fit · 0.47 · 低置信度
+- Crusoe · [Staff Software Engineer (DEM)](<https://jobs.ashbyhq.com/Crusoe/426b5bf7-68d6-4f80-ab6f-2fec0364766f>) · strong_fit · 0.48 · 低置信度
+- TensorWave · [Network Monitoring - Senior Software Engineer](<https://jobs.ashbyhq.com/TensorWave/3faa0ab0-5fdd-4f67-a21f-54359e8246fd>) · strong_fit · 0.48 · 低置信度
+- Crusoe · [Staff Network Production Engineer, Deployment](<https://jobs.ashbyhq.com/Crusoe/56994ea6-d28a-442e-8b0f-c2ebe7f5be3f>) · strong_fit · 0.49 · 低置信度
+- Snorkel AI · [Senior / Staff Software Engineer — AI / ML](<https://job-boards.greenhouse.io/snorkelai/jobs/6208931004?gh_jid=6208931004>) · strong_fit · 0.49 · 低置信度
+- Apple · [Senior Software Development Engineer, Production Engineering - Tech Ops](<https://freehire.me/api/v1/go/senior-software-development-engineer-production-engineering-tech-ops-apple-wcxoev2s?src=web>) · strong_fit · 0.51 · 低置信度
+- Etched · [Systems Engineer, Datacenter Networking](<https://jobs.ashbyhq.com/Etched/b3df12eb-21b0-4111-8c2b-983747fed89e>) · strong_fit · 0.51 · 低置信度
+- Microsoft · [Principal Software Engineer, AI Gateway (AI Infrastructure & Performance)](<https://freehire.me/api/v1/go/principal-software-engineer-ai-gateway-ai-infrastructure-performance-microsoft-2jla6l7c?src=web>) · strong_fit · 0.52 · 低置信度
+- Tencent · [Principal Multimodal Large Model Data Engineer](<https://freehire.me/api/v1/go/principal-multimodal-large-model-data-engineer-tencent-rmpoloco?src=web>) · strong_fit · 0.52 · 低置信度
+- Crusoe · [Vice President, Product Management, Infrastructure as a Service (IaaS)](<https://jobs.ashbyhq.com/Crusoe/2729de87-1483-4ed3-9cab-4557e57f2aaf>) · strong_fit · 0.56 · 低置信度
+- Etched · [Optical Engineer](<https://jobs.ashbyhq.com/Etched/38eac11e-2970-40d1-a477-4e08311371f0>) · strong_fit · 0.56 · 低置信度
+- TensorWave · [Senior Network Automation Engineer](<https://jobs.ashbyhq.com/TensorWave/f9f4e544-5a00-468f-b684-60b0908cc63f>) · strong_fit · 0.56 · 低置信度
+- Parasail · [Senior Software Engineer, Distributed Systems](<https://jobs.ashbyhq.com/parasail/ed1dc7fe-031e-40be-b61d-7153aa7a094a>) · strong_fit · 0.57 · 低置信度
+- Tenstorrent · [Datacenter & Agentic AI Workload Performance Optimization Engineer](<https://job-boards.greenhouse.io/tenstorrent/jobs/5257063007>) · strong_fit · 0.59 · 低置信度
+
+## excluded（132）
+
+- Oracle · [Lead Principal Electrical Engineer, GPU Systems](<https://freehire.me/api/v1/go/lead-principal-electrical-engineer-gpu-systems-oracle-db3asa6y?src=web>) · excluded · 0.29 · 低置信度、排除与技术标题冲突
+- Cerebras · [AI Inference Core - Technical Lead Manager, Release Qual & Integration](<https://jobs.ashbyhq.com/cerebras/af87f29d-7ae1-4306-b6b0-61b21971b456>) · excluded · 0.36 · 低置信度、排除与技术标题冲突
+- Intel · [GPU Design Verification Engineer](<https://freehire.me/api/v1/go/gpu-design-verification-engineer-intel-6zzbsbos?src=web>) · excluded · 0.40 · 短 JD、低置信度、排除与技术标题冲突
+- Qualcomm · [GPU DE Engineer](<https://freehire.me/api/v1/go/gpu-de-engineer-qualcomm-6lcldeia?src=web>) · excluded · 0.48 · 低置信度、排除与技术标题冲突
+- IBM · [Backend & AI Infrastructure Engineer (Python, C++)](<https://freehire.me/api/v1/go/backend-ai-infrastructure-engineer-python-c-ibm-opx6p32e?src=web>) · excluded · 0.49 · 低置信度、排除与技术标题冲突
+- Oracle · [Senior Network Developer (AI Infrastructure)](<https://freehire.me/api/v1/go/senior-network-developer-ai-infrastructure-oracle-6xpwikex?src=web>) · excluded · 0.49 · 低置信度、排除与技术标题冲突
+- Cerebras · [AI Inference Core - Senior SDET, Release Integration Testing](<https://jobs.ashbyhq.com/cerebras/08ffd14b-cb60-4916-9946-735e49594308>) · excluded · 0.53 · 低置信度、排除与技术标题冲突
+- Qualcomm · [Director, GPU Product Management](<https://freehire.me/api/v1/go/director-gpu-product-management-qualcomm-k6jbpzlg?src=web>) · excluded · 0.55 · 低置信度、排除与技术标题冲突
+- Intel · [GPU Design Verification Engineer](<https://freehire.me/api/v1/go/gpu-design-verification-engineer-intel-vjl2ujzy?src=web>) · excluded · 0.60 · 短 JD、排除与技术标题冲突
+- Qualcomm · [GPU ASICS Engineer, Principal](<https://freehire.me/api/v1/go/gpu-asics-engineer-principal-qualcomm-s3hq3krw?src=web>) · excluded · 0.61 · 排除与技术标题冲突
+- Oracle · [Director, Data Center GPU Handover](<https://freehire.me/api/v1/go/director-data-center-gpu-handover-oracle-jrywwk4b?src=web>) · excluded · 0.63 · 排除与技术标题冲突
+- Cerebras · [Senior Inference ML API SDET](<https://jobs.ashbyhq.com/cerebras/cf45f13c-b6a9-4df2-b6c3-eefea14a024f>) · excluded · 0.67 · 排除与技术标题冲突
+- Apple · [Sr Machine Learning Engineer, Proactive - ML Systems Engineering](<https://freehire.me/api/v1/go/sr-machine-learning-engineer-proactive-ml-systems-engineering-apple-nmbtztau?src=web>) · excluded · 0.73 · 排除与技术标题冲突
+- Apple · [Graphics (GPU) Driver Development Engineer](<https://freehire.me/api/v1/go/graphics-gpu-driver-development-engineer-apple-al427q2v?src=web>) · excluded · 0.75 · 排除与技术标题冲突
+- Cerebras · [ML Research Scientist - Inference ML](<https://jobs.ashbyhq.com/cerebras/cb57dac6-84cc-4860-9732-39c60514a2ab>) · excluded · 0.83 · 排除与技术标题冲突
+- Microsoft · [Research Intern - Algorithms for Inference Acceleration](<https://freehire.me/api/v1/go/research-intern-algorithms-for-inference-acceleration-microsoft-53jrarxg?src=web>) · excluded · 0.84 · 排除与技术标题冲突
+- CoreWeave · [Principal Solutions Specialist, Inference](<https://coreweave.com/careers/job?4706070006&board=coreweave&gh_jid=4706070006>) · excluded · 0.87 · 排除与技术标题冲突
+- CoreWeave · [Senior Software Engineer I, Inference – Support / FDE](<https://coreweave.com/careers/job?4735211006&board=coreweave&gh_jid=4735211006>) · excluded · 0.89 · 排除与技术标题冲突
+- GMI Cloud · [GPU Resource Acquisition Manager](<https://jobs.ashbyhq.com/gmi-cloud/83e5c3b1-ce6e-4a06-a2e2-8024bfb9fb4f>) · excluded · 0.91 · 排除与技术标题冲突
+- Apple · [Graphics (GPU) Architectural Modeling Engineer](<https://freehire.me/api/v1/go/graphics-gpu-architectural-modeling-engineer-apple-s7f45syh?src=web>) · excluded · 0.92 · 排除与技术标题冲突
+- CoreWeave · [Senior Software Engineer II, Inference – Support / FDE](<https://coreweave.com/careers/job?4735208006&board=coreweave&gh_jid=4735208006>) · excluded · 0.92 · 排除与技术标题冲突
+- NormalComputing · [Solutions Engineer, AI Infrastructure](<https://jobs.ashbyhq.com/NormalComputing/c1974eda-ca4c-4b59-b04d-dd493385cce7>) · excluded · 0.92 · 排除与技术标题冲突
+- AMD · [Data Center GPU Board Power Validation Engineer](<https://freehire.me/api/v1/go/data-center-gpu-board-power-validation-engineer-amd-lfjwi5nv?src=web>) · excluded · 0.93 · 排除与技术标题冲突
+- The San Francisco Compute Company · [HPC Data Center Ops Engineer](<https://jobs.ashbyhq.com/sfcompute/2134c7b5-0190-41ea-be7c-3d827d52b4f1>) · excluded · 0.93 · 排除与技术标题冲突
+- IREN · [Operations Engineer II, HPC](<https://freehire.me/api/v1/go/technical-operations-engineer-systems-fabric-iren-acl2wpff?src=web>) · excluded · 0.95 · 排除与技术标题冲突
+- AMD · [Senior Engineer, Power Systems Design - Data Center GPU](<https://freehire.me/api/v1/go/senior-engineer-power-systems-design-data-center-gpu-amd-2tritpem?src=web>) · excluded · 0.96 · 排除与技术标题冲突
+- Crusoe · [Senior Cloud Support Engineer - Managed Inference](<https://jobs.ashbyhq.com/Crusoe/36b25aed-0e53-4a38-9dab-b4593f142b23>) · excluded · 0.99 · 排除与技术标题冲突
+- Crusoe · [Senior Cloud Support Engineer - Managed Inference](<https://jobs.ashbyhq.com/Crusoe/f5961d4a-cd6f-49ca-b3cc-e68272fd94e7>) · excluded · 0.99 · 排除与技术标题冲突
+- IREN · [Operations Engineer I, HPC](<https://freehire.me/api/v1/go/operations-engineer-i-hpc-iren-63c4xt6k?src=web>) · excluded · 1.00 · 排除与技术标题冲突
+- Apple · [Staff Machine Learning Engineer – Ads Signals Intelligence & Information Retrieval](<https://freehire.me/api/v1/go/staff-machine-learning-engineer-ads-signals-intelligence-information-retrieval-apple-tb5tu3ut?src=web>) · excluded · 0.15 · 低置信度
+- Qualcomm · [#Software Engineer – EDA Automation and Machine Learning](<https://freehire.me/api/v1/go/software-engineer-eda-automation-and-machine-learning-qualcomm-bhcmmu5w?src=web>) · excluded · 0.23 · 低置信度
+- Tenstorrent · [Infrastructure Automation Engineer, Metal](<https://job-boards.greenhouse.io/tenstorrent/jobs/5105201007>) · excluded · 0.23 · 低置信度
+- DensityAI · [Technical Intern (Summer & Fall 2027)](<https://job-boards.greenhouse.io/densityai/jobs/4435621009>) · excluded · 0.25 · 低置信度
+- Crusoe · [Senior Staff Software Engineer, DC Infrastructure](<https://jobs.ashbyhq.com/Crusoe/77fd5b64-e64a-4620-a115-fadf37f25e89>) · excluded · 0.27 · 低置信度
+- Qualcomm · [Staff - ADAS / Robotics Software and System Performance Application Engineer](<https://freehire.me/api/v1/go/staff-adas-robotics-software-and-system-performance-application-engineer-qualcomm-ttduyf24?src=web>) · excluded · 0.29 · 低置信度
+- NormalComputing · [Simulator & Debug Tools Lead](<https://jobs.ashbyhq.com/NormalComputing/433256ca-a4d9-4339-9613-fb205442bebc>) · excluded · 0.31 · 低置信度
+- CoreWeave · [Staff Software Engineer, Performance- Weights & Biases](<https://coreweave.com/careers/job?4617013006&board=coreweave&gh_jid=4617013006>) · excluded · 0.32 · 低置信度
+- Oracle · [Software Developer 2](<https://freehire.me/api/v1/go/software-developer-2-oracle-rflygboa?src=web>) · excluded · 0.32 · 短 JD、低置信度
+- Apple · [Performance Qualification Engineer, PCC Release Engineering](<https://freehire.me/api/v1/go/performance-qualification-engineer-pcc-release-engineering-apple-kg3bigkh?src=web>) · excluded · 0.33 · 低置信度
+- Apple · [Senior Agent Platform Engineer - Apple Ads](<https://freehire.me/api/v1/go/senior-agent-platform-engineer-apple-ads-apple-raj46hhr?src=web>) · excluded · 0.35 · 低置信度
+- CoreWeave · [Firmware Engineer, FW Testing (FW Horizontal Workstream)](<https://coreweave.com/careers/job?4734524006&board=coreweave&gh_jid=4734524006>) · excluded · 0.35 · 低置信度
+- IBM · [Application Developer-DevOps](<https://freehire.me/api/v1/go/application-developer-devops-ibm-zrk2vstr?src=web>) · excluded · 0.35 · 低置信度
+- IBM · [ML/AI Engineer – Senior Managing Consultant](<https://freehire.me/api/v1/go/ml-ai-engineer-senior-managing-consultant-ibm-pv2svclm?src=web>) · excluded · 0.35 · 低置信度
+- Qualcomm · [Staff - ADAS / Flex / Robotics Software and System Performance Application Engineer](<https://freehire.me/api/v1/go/staff-adas-flex-robotics-software-and-system-performance-application-engineer-qualcomm-4m2srtd3?src=web>) · excluded · 0.35 · 低置信度
+- Etched · [Infrastructure Engineer - Labs](<https://jobs.ashbyhq.com/Etched/b4ad6323-3d69-4881-a2db-e3967afbae65>) · excluded · 0.35 · 低置信度
+- MatX · [System Software Engineer, Linux Driver and Driver Adjacent](<https://jobs.ashbyhq.com/matx/22b757ee-40cd-455e-8b66-4334abf8fbc8>) · excluded · 0.35 · 低置信度
+- IBM · [Application Developer-DevOps](<https://freehire.me/api/v1/go/application-developer-devops-ibm-muqo7zdm?src=web>) · excluded · 0.36 · 低置信度
+- IBM · [Application Developer-DevOps](<https://freehire.me/api/v1/go/application-developer-devops-ibm-smbz4iha?src=web>) · excluded · 0.36 · 低置信度
+- Microsoft · [Software Engineer II & Sr. Software Engineer- OneFleet Team - CTJ - POLY](<https://freehire.me/api/v1/go/software-engineer-ii-sr-software-engineer-onefleet-team-ctj-poly-microsoft-2b5ipfc4?src=web>) · excluded · 0.36 · 短 JD、低置信度
+- Cerebras · [Senior Technical Manager, Cluster Hardware and Software Lab](<https://jobs.ashbyhq.com/cerebras/87bf4d5b-cacd-44b0-b28a-91f9765d4613>) · excluded · 0.36 · 低置信度
+- Reflection · [Member of Technical Staff - Pre-Training](<https://jobs.ashbyhq.com/reflectionai/2c2b06f0-7897-4d22-9669-ec39e706d17a>) · excluded · 0.36 · 低置信度
+- Apple · [Software Engineer (Distributed Systems & Reliability), Infrastructure Services](<https://freehire.me/api/v1/go/software-engineer-distributed-systems-reliability-infrastructure-services-apple-f7lt53pv?src=web>) · excluded · 0.37 · 低置信度
+- IBM · [Application Developer-DevOps](<https://freehire.me/api/v1/go/application-developer-devops-ibm-nenruykl?src=web>) · excluded · 0.37 · 低置信度
+- TensorWave · [WAN & Backbone Senior Network Engineer](<https://jobs.ashbyhq.com/TensorWave/b16e3691-95fa-4f92-8f68-1659556282a8>) · excluded · 0.37 · 低置信度
+- IBM · [Senior Consultant, Data Architect](<https://freehire.me/api/v1/go/senior-consultant-data-architect-ibm-aqyejepb?src=web>) · excluded · 0.39 · 低置信度
+- Apple · [Embedded Machine Learning Engineer, Wireless Technologies & Ecosystems](<https://freehire.me/api/v1/go/embedded-machine-learning-engineer-wireless-technologies-ecosystems-apple-mn5xuimf?src=web>) · excluded · 0.39 · 低置信度
+- Apple · [Sr. Software Development Engineer, Vision Products Group](<https://freehire.me/api/v1/go/sr-software-development-engineer-vision-products-group-apple-befu3er3?src=web>) · excluded · 0.39 · 低置信度
+- Apple · [CAD Software Engineer, Silicon Design Infrastructure](<https://freehire.me/api/v1/go/cad-software-engineer-silicon-design-infrastructure-apple-y2cbhi6h?src=web>) · excluded · 0.40 · 低置信度
+- Microsoft · [Data Engineer II - Data Platform](<https://freehire.me/api/v1/go/data-engineer-ii-data-platform-microsoft-gpgbl5zg?src=web>) · excluded · 0.40 · 低置信度
+- Microsoft · [Software Engineer II](<https://freehire.me/api/v1/go/software-engineer-ii-microsoft-ium64dbl?src=web>) · excluded · 0.40 · 低置信度
+- Inferact · [Member of Technical Staff, Supercomputing Infrastructure](<https://jobs.ashbyhq.com/inferact/595cbea0-7099-4416-a87c-efcc2876e654>) · excluded · 0.40 · 低置信度
+- Reflection · [Member of Technical Staff, Web Crawl Engineer](<https://jobs.ashbyhq.com/reflectionai/ee258570-a3f9-4276-9bf4-35b2b70dbc61>) · excluded · 0.41 · 低置信度
+- TensorWave · [Data Hall Design Engineer](<https://jobs.ashbyhq.com/TensorWave/8f745dff-0683-417f-bced-df06efa797eb>) · excluded · 0.41 · 低置信度
+- CoreWeave · [Senior Firmware Engineer](<https://coreweave.com/careers/job?4452431006&board=coreweave&gh_jid=4452431006>) · excluded · 0.43 · 低置信度
+- Salesforce · [Senior Software Engineer - Management Plane Engineering](<https://freehire.me/api/v1/go/senior-software-engineer-management-plane-engineering-salesforce-m7zdu4xc?src=web>) · excluded · 0.43 · 低置信度
+- Etched · [Chip Simulation Software Engineer](<https://jobs.ashbyhq.com/Etched/29b303b2-f1a5-4799-a0b2-e86e28289a9b>) · excluded · 0.43 · 低置信度
+- Apple · [Staff Distributed Systems Engineer - Services Special Projects](<https://freehire.me/api/v1/go/staff-distributed-systems-engineer-services-special-projects-apple-bw4tatrx?src=web>) · excluded · 0.44 · 低置信度
+- Oracle · [Principal Core Infrastructure Engineer (Nashville, TN)](<https://freehire.me/api/v1/go/principal-core-infrastructure-engineer-nashville-tn-oracle-6m3iac3m?src=web>) · excluded · 0.44 · 低置信度
+- Cerebras · [AI Datacenter Infra engineer](<https://jobs.ashbyhq.com/cerebras/3a943706-87b4-4a0f-b1ac-70d1ff3d00e2>) · excluded · 0.44 · 低置信度
+- Crusoe · [Staff Network Production Engineer, Operations](<https://jobs.ashbyhq.com/Crusoe/db7c5f9a-019f-4bda-8186-14a6716a1b8d>) · excluded · 0.45 · 低置信度
+- Apple · [Machine Learning Research Engineer, Siri Agent Modeling](<https://freehire.me/api/v1/go/machine-learning-research-engineer-siri-agent-modeling-apple-tfeai2dx?src=web>) · excluded · 0.45 · 低置信度
+- Oracle · [Lead Principal Core Infrastructure Engineer (Nashville, TN)](<https://freehire.me/api/v1/go/lead-principal-core-infrastructure-engineer-nashville-tn-oracle-p7rzjedb?src=web>) · excluded · 0.45 · 低置信度
+- Oracle · [Software Developer 2](<https://freehire.me/api/v1/go/software-developer-2-oracle-corporation-jclrmusl?src=web>) · excluded · 0.45 · 低置信度
+- Salesforce · [Principal Software Engineer (PMTS), Research & Insights](<https://freehire.me/api/v1/go/principal-software-engineer-pmts-research-insights-salesforce-ojqggh3u?src=web>) · excluded · 0.45 · 低置信度
+- Cerebras · [Senior Software Development Engineer in Test (SDET)  - AI Cluster](<https://jobs.ashbyhq.com/cerebras/708b4906-c873-40a1-9b6d-71b6fdda326e>) · excluded · 0.45 · 低置信度
+- DensityAI · [Performance Verification Engineer](<https://job-boards.greenhouse.io/densityai/jobs/4265800009>) · excluded · 0.45 · 低置信度
+- NormalComputing · [Firmware Engineer](<https://jobs.ashbyhq.com/NormalComputing/804fdbc0-7670-4ec7-b6d6-a059a78813d7>) · excluded · 0.45 · 低置信度
+- TensorWave · [Data Hall Build Lead](<https://jobs.ashbyhq.com/TensorWave/c54e933a-f47d-47b5-8087-3835a029eea9>) · excluded · 0.45 · 低置信度
+- TensorWave · [Senior Network Development Engineer, Edge](<https://jobs.ashbyhq.com/TensorWave/e018850e-457b-4890-9b96-005e7edff603>) · excluded · 0.47 · 低置信度
+- CoreWeave · [Hardware Engineering Manager](<https://coreweave.com/careers/job?4734112006&board=coreweave&gh_jid=4734112006>) · excluded · 0.48 · 低置信度
+- Oracle · [Lead Principal Data Systems Software Engineer - Database Appliance](<https://freehire.me/api/v1/go/lead-principal-data-systems-software-engineer-database-appliance-oracle-frjb2qkk?src=web>) · excluded · 0.48 · 低置信度
+- Oracle · [Principal Platform Software Engineer](<https://freehire.me/api/v1/go/principal-platform-software-engineer-oracle-nyjavjc5?src=web>) · excluded · 0.48 · 低置信度
+- Crusoe · [Senior Software Engineer (DCIE)](<https://jobs.ashbyhq.com/Crusoe/a3b40100-cb00-41cb-ac93-fe81bd614c9d>) · excluded · 0.49 · 低置信度
+- Apple · [Senior Software Engineer, LLM Test Architect — Private Cloud Compute](<https://freehire.me/api/v1/go/senior-software-engineer-llm-test-architect-private-cloud-compute-apple-4g2hq6m3?src=web>) · excluded · 0.49 · 低置信度
+- Apple · [Sr. Machine Learning Engineer, Siri Global](<https://freehire.me/api/v1/go/sr-machine-learning-engineer-siri-global-apple-mh65cerb?src=web>) · excluded · 0.49 · 低置信度
+- CoreWeave · [Senior Software Engineer II, Observability](<https://coreweave.com/careers/job?4719120006&board=coreweave&gh_jid=4719120006>) · excluded · 0.49 · 低置信度
+- Microsoft · [Software Engineer IDNA](<https://freehire.me/api/v1/go/software-engineer-idna-microsoft-nq6xujzj?src=web>) · excluded · 0.49 · 短 JD、低置信度
+- Apple · [ASE Observability - Software Engineer](<https://freehire.me/api/v1/go/ase-observability-engineer-apple-vjgxap4q?src=web>) · excluded · 0.51 · 低置信度
+- Microsoft · [Principal Software Development Engineer](<https://freehire.me/api/v1/go/principal-software-development-engineer-microsoft-nm4hy7zc?src=web>) · excluded · 0.51 · 低置信度
+- Oracle · [Senior Software Engineer, Core Infrastructure](<https://freehire.me/api/v1/go/senior-software-engineer-core-infrastructure-oracle-sokja4sa?src=web>) · excluded · 0.51 · 低置信度
+- Apple · [Engineering Manager, Swift AI Frameworks](<https://freehire.me/api/v1/go/engineering-manager-swift-ai-frameworks-apple-uol4qnsc?src=web>) · excluded · 0.52 · 低置信度
+- Apple · [Sr. DevOps Engineer](<https://freehire.me/api/v1/go/sr-devops-engineer-apple-cu273a5d?src=web>) · excluded · 0.52 · 低置信度
+- Cerebras · [Staff Software Engineer - Tools & Infrastructure / DevOps](<https://jobs.ashbyhq.com/cerebras/c0d8fa46-fd9e-49b5-80c9-040bbd0da916>) · excluded · 0.52 · 低置信度
+- Microsoft · [Principal Software Engineer](<https://freehire.me/api/v1/go/principal-software-engineer-microsoft-isxbj7b2?src=web>) · excluded · 0.53 · 低置信度
+- Oracle · [Firmware Architect](<https://freehire.me/api/v1/go/firmware-architect-oracle-3t6wbbuu?src=web>) · excluded · 0.53 · 低置信度
+- Oracle · [Senior Platform Software Engineer](<https://freehire.me/api/v1/go/senior-platform-software-engineer-oracle-r56c22if?src=web>) · excluded · 0.53 · 低置信度
+- Oracle · [Software Developer 2](<https://freehire.me/api/v1/go/software-developer-2-oracle-corporation-s2wlm4vz?src=web>) · excluded · 0.53 · 低置信度
+- Salesforce · [Principal Backend Software Engineer, Agentforce Operations](<https://freehire.me/api/v1/go/principal-backend-software-engineer-agentforce-operations-salesforce-6p3b4o3s?src=web>) · excluded · 0.53 · 低置信度
+- Salesforce · [Senior Director, Software Engineering - MeshMesh](<https://freehire.me/api/v1/go/senior-director-software-engineering-meshmesh-salesforce-cz46x5j4?src=web>) · excluded · 0.53 · 低置信度
+- Snorkel AI · [Engineering Manager, Data Delivery](<https://job-boards.greenhouse.io/snorkelai/jobs/6254371004?gh_jid=6254371004>) · excluded · 0.53 · 低置信度
+- TensorWave · [Staff Database Engineer](<https://jobs.ashbyhq.com/TensorWave/05cf7bbf-7dfc-475d-96fe-fd4da15a2564>) · excluded · 0.53 · 低置信度
+- Apple · [Data Center Capacity Planner, Infrastructure Services](<https://freehire.me/api/v1/go/data-center-capacity-planner-infrastructure-services-apple-alvigkbe?src=web>) · excluded · 0.55 · 低置信度
+- Apple · [Sr. Software Big Data Engineer - Apple Services Engineering](<https://freehire.me/api/v1/go/sr-software-big-data-engineer-apple-services-engineering-apple-gbuiilbx?src=web>) · excluded · 0.55 · 低置信度
+- Oracle · [Principal Application Software Engineer](<https://freehire.me/api/v1/go/principal-application-software-engineer-oracle-rntu4iwa?src=web>) · excluded · 0.55 · 低置信度
+- Salesforce · [Lead Software Engineer, AI Labs (Product and Customer Facing) - Cleared](<https://freehire.me/api/v1/go/lead-software-engineer-ai-labs-product-and-customer-facing-cleared-salesforce-artlu545?src=web>) · excluded · 0.55 · 低置信度
+- Microsoft · [Senior and Principal Software Engineer - Purchase Experiences](<https://freehire.me/api/v1/go/senior-and-principal-software-engineer-purchase-experiences-microsoft-acm5aiep?src=web>) · excluded · 0.56 · 短 JD、低置信度
+- Salesforce · [Principal Software Engineer (PMTS, Research & Insights)](<https://freehire.me/api/v1/go/principal-software-engineer-pmts-research-insights-salesforce-f7y4i5tf?src=web>) · excluded · 0.56 · 低置信度
+- Salesforce · [Staff & Senior Staff Software Engineer, Data Platform - Slack](<https://freehire.me/api/v1/go/staff-senior-staff-software-engineer-data-platform-slack-salesforce-lsept7qw?src=web>) · excluded · 0.56 · 低置信度
+- Etched · [Platform Mechanical Engineering Lead](<https://jobs.ashbyhq.com/Etched/6a6fbd52-85a3-4226-93d8-fa96c263946a>) · excluded · 0.56 · 低置信度
+- IBM · [Sr. Consultant, Data Architect](<https://freehire.me/api/v1/go/sr-consultant-data-architect-ibm-lk4uxho3?src=web>) · excluded · 0.57 · 低置信度
+- Apple · [Senior Software Engineer, Apple Data Platform](<https://freehire.me/api/v1/go/senior-software-engineer-apple-data-platform-apple-yqbsmajj?src=web>) · excluded · 0.57 · 低置信度
+- Microsoft · [Software Engineer II - CTJ - Top Secret](<https://freehire.me/api/v1/go/software-engineer-ii-ctj-top-secret-microsoft-pwh7ljfa?src=web>) · excluded · 0.57 · 低置信度
+- Microsoft · [Software Engineer: Intern Opportunities for University Students, CoreAI, Redmond, WA](<https://freehire.me/api/v1/go/software-engineer-intern-opportunities-for-university-students-coreai-redmond-wa-microsoft-fskaihaf?src=web>) · excluded · 0.57 · 低置信度
+- Cerebras · [Director / Senior Manager, Reliability Tooling](<https://jobs.ashbyhq.com/cerebras/60cff66e-9169-46ab-b667-fa68536a9b1a>) · excluded · 0.57 · 低置信度
+- Etched · [SI/PI Engineer](<https://jobs.ashbyhq.com/Etched/d02d77c6-5e99-4184-9e3b-a2180152f95d>) · excluded · 0.57 · 低置信度
+- Apple · [Software Big Data Engineer - Apple Services Engineering](<https://freehire.me/api/v1/go/sr-software-big-data-engineer-apple-services-engineering-apple-oseinff5?src=web>) · excluded · 0.59 · 低置信度
+- Microsoft · [Principal Software Engineer, Developer Productivity - AI Experiences, Microsoft Edge](<https://freehire.me/api/v1/go/principal-software-engineer-developer-productivity-ai-experiences-microsoft-edge-microsoft-ndhm4mgw?src=web>) · excluded · 0.59 · 低置信度
+- Cerebras · [Staff Software Engineer - Tools & Infrastructure / DevOps](<https://jobs.ashbyhq.com/cerebras/bc6bb81e-6ade-49a7-b76e-5123d87bcbba>) · excluded · 0.59 · 低置信度
+- Reflection · [Member of Technical Staff, Data Flywheel](<https://jobs.ashbyhq.com/reflectionai/266c76bf-7353-40e1-a2e6-8dd3187ec52c>) · excluded · 0.59 · 低置信度
+- Salesforce · [Principal Software Engineer - NetSec DDoS](<https://www.adzuna.com/land/ad/6016375147?se=zm-G3Z798RGyMagwGNGV9w&utm_medium=api&utm_source=aa2b179f&v=0399C10F695B02A151DB022B0AF96F7DADF130FA>) · excluded · 0.61 · 短 JD
+- Salesforce · [Principal Software Engineer - Edge Network](<https://freehire.me/api/v1/go/principal-software-engineer-edge-network-salesforce-iz5iicq5?src=web>) · excluded · 0.65 · 短 JD
+- Microsoft · [Senior and Principal Software Engineer - Purchase Experiences](<https://freehire.me/api/v1/go/senior-and-principal-software-engineer-purchase-experiences-microsoft-nohxlygh?src=web>) · excluded · 0.67 · 短 JD
+- Microsoft · [Software Engineer IDNA](<https://freehire.me/api/v1/go/software-engineer-idna-microsoft-ydb7cpbz?src=web>) · excluded · 0.69 · 短 JD
+- Salesforce · [Software Engineering, (MTS) Identity Access Management (Mulesoft)](<https://freehire.me/api/v1/go/software-engineering-mts-identity-access-management-mulesoft-salesforce-ydmduvkn?src=web>) · excluded · 0.83 · 短 JD
+- Qualcomm · [#Engineer, Full-Stack Platform Development](<https://freehire.me/api/v1/go/engineer-full-stack-platform-development-qualcomm-rlsq65ce?src=web>) · excluded · 0.89 · 短 JD
+- Salesforce · [Principal Software Engineer - NetSec DDoS](<https://freehire.me/api/v1/go/principal-software-engineer-netsec-ddos-salesforce-npokmh2s?src=web>) · excluded · 0.89 · 短 JD
+- Salesforce · [Software Engineering, (MTS) Identity Access Management (Mulesoft)](<https://freehire.me/api/v1/go/software-engineering-mts-identity-access-management-mulesoft-salesforce-7i5qob22?src=web>) · excluded · 0.92 · 短 JD
+- Salesforce · [Senior Software Engineering - SIEM Platform](<https://freehire.me/api/v1/go/senior-software-engineering-siem-platform-salesforce-m4khupeh?src=web>) · excluded · 0.95 · 短 JD
+- Oracle · [Senior Software Development Engineer](<https://freehire.me/api/v1/go/senior-software-development-engineer-oracle-j7kka3rf?src=web>) · excluded · 0.96 · 短 JD
+- Microsoft · [Principal Software Engineer](<https://www.adzuna.com/land/ad/6017332142?se=zA7btDT-8RGY_vHukuzKqQ&utm_medium=api&utm_source=aa2b179f&v=A8389E546B6D189744D22ABE0AA28EDCA994A134>) · excluded · 0.99 · 短 JD
+- Microsoft · [Senior and Principal Software Engineer - Purchase Experiences](<https://freehire.me/api/v1/go/senior-and-principal-software-engineer-purchase-experiences-microsoft-jtllwt6q?src=web>) · excluded · 0.99 · 短 JD
+- Microsoft · [Senior Firmware Engineer](<https://www.adzuna.com/land/ad/6017332196?se=zA7btDT-8RGY_vHukuzKqQ&utm_medium=api&utm_source=aa2b179f&v=6C1315333D4FB3938E57CE9EDB2C757387295AC9>) · excluded · 0.99 · 短 JD
+
+## needs_review（36）
+
+- Oracle · [Software Developer 2](<https://freehire.me/api/v1/go/software-developer-2-oracle-237bxyzw?src=web>) · needs_review · 0.27 · 模型待复核、短 JD、低置信度
+- Oracle · [Software Developer 2](<https://freehire.me/api/v1/go/software-developer-2-oracle-dsgwzidq?src=web>) · needs_review · 0.29 · 模型待复核、短 JD、低置信度
+- Salesforce · [Senior Software Engineer ( Managed Releases Team)](<https://freehire.me/api/v1/go/senior-software-engineer-managed-releases-team-salesforce-sotkdlol?src=web>) · needs_review · 0.37 · 模型待复核、短 JD、低置信度
+- Oracle · [Lead Principal Platform Software Engineer, AI Acceleration, Developer Tools](<https://freehire.me/api/v1/go/lead-principal-platform-software-engineer-ai-acceleration-developer-tools-oracle-m4idoxqc?src=web>) · needs_review · 0.48 · 模型待复核、短 JD、低置信度
+- Microsoft · [Principal Software Development Engineer](<https://www.adzuna.com/land/ad/6017337186?se=VF9YtDT-8RGyMagwGNGV9w&utm_medium=api&utm_source=aa2b179f&v=8677C54E1EB475EC67218E24CF6C25D86C65E6EA>) · needs_review · 0.49 · 模型待复核、短 JD、低置信度
+- TikTok · [Senior Software Engineer, Video Streaming Algorithms](<https://freehire.me/api/v1/go/senior-software-engineer-video-streaming-algorithms-tiktok-nk674mkj?src=web>) · needs_review · 0.53 · 模型待复核、短 JD、低置信度
+- Intel · [Robotics Software Developer](<https://freehire.me/api/v1/go/robotics-software-developer-intel-tiuyec2x?src=web>) · needs_review · 0.63 · 模型待复核、短 JD
+- TikTok · [Senior Software Engineer (Multiple Positions)](<https://freehire.me/api/v1/go/senior-software-engineer-multiple-positions-tiktok-ivdznoqz?src=web>) · needs_review · 0.68 · 模型待复核、短 JD
+- Salesforce · [Summer 2027 Intern - DevOps Engineer - Security & Government](<https://freehire.me/api/v1/go/summer-2027-intern-devops-engineer-security-government-salesforce-azqwo3f5?src=web>) · needs_review · 0.72 · 模型待复核、短 JD
+- TikTok · [Senior Backend Software Engineer - TikTok Shop (Governance Service)](<https://freehire.me/api/v1/go/senior-backend-software-engineer-tiktok-shop-governance-service-tiktok-ubs34sgw?src=web>) · needs_review · 0.72 · 模型待复核、短 JD
+- Apple · [Senior Machine Learning Engineer](<https://freehire.me/api/v1/go/senior-machine-learning-engineer-apple-lhqy5z6p?src=web>) · needs_review · 0.73 · 模型待复核
+- CoreWeave · [Staff Software Engineer, Security](<https://coreweave.com/careers/job?4735318006&board=coreweave&gh_jid=4735318006>) · needs_review · 0.73 · 模型待复核
+- Salesforce · [Software Engineering MTS- Public Cloud](<https://freehire.me/api/v1/go/software-engineering-mts-public-cloud-salesforce-3ebcp33b?src=web>) · needs_review · 0.73 · 模型待复核、短 JD
+- Microsoft · [Software Engineer II/Senior Software Engineer - CTJ - TS/SCI](<https://freehire.me/api/v1/go/software-engineer-ii-senior-software-engineer-ctj-ts-sci-microsoft-vc4sgelw?src=web>) · needs_review · 0.76 · 模型待复核、短 JD
+- Salesforce · [Real-time Data Platform Software Engineer- Senior/Lead](<https://www.adzuna.com/land/ad/6016375685?se=DAZP3J798RGkMJcoDXjDjw&utm_medium=api&utm_source=aa2b179f&v=D42F8E1D1503BD3491EE786207FC72B1CB30EC72>) · needs_review · 0.77 · 模型待复核、短 JD
+- Microsoft · [Software Engineer II/Senior Software Engineer - CTJ - TS/SCI](<https://freehire.me/api/v1/go/software-engineer-ii-senior-software-engineer-ctj-ts-sci-microsoft-bxsiea5m?src=web>) · needs_review · 0.79 · 模型待复核、短 JD
+- Salesforce · [Principal Software Engineer - Edge Network](<https://freehire.me/api/v1/go/principal-software-engineer-edge-network-salesforce-c777i5q3?src=web>) · needs_review · 0.79 · 模型待复核、短 JD
+- Qualcomm · [#Engineer, Full-Stack Platform Development](<https://freehire.me/api/v1/go/engineer-full-stack-platform-development-qualcomm-2kso4uqg?src=web>) · needs_review · 0.84 · 模型待复核、短 JD
+- Intel · [System Software Development Engineer](<https://freehire.me/api/v1/go/system-software-development-engineer-intel-2dczsvjo?src=web>) · needs_review · 0.88 · 模型待复核、短 JD
+- Salesforce · [Principal Backend Software Engineer, Agentforce Operations](<https://www.adzuna.com/land/ad/6016376204?se=QILI2p798RGkMJcoDXjDjw&utm_medium=api&utm_source=aa2b179f&v=0B1061F3CCCBA7724FED84350ACC5B7372D0076E>) · needs_review · 0.91 · 模型待复核、短 JD
+- Apple · [System Software QA Manager, Vision Products Software](<https://freehire.me/api/v1/go/system-software-qa-manager-vision-products-software-apple-fxov7nfg?src=web>) · needs_review · 0.93 · 模型待复核、短 JD
+- Microsoft · [Data Engineer II - Data Platform](<https://www.adzuna.com/land/ad/6011688400?se=yrIc9wv88RGJSf89rB9wBw&utm_medium=api&utm_source=aa2b179f&v=3512EF95B9B976744ACFD883CCCC10B255B087A2>) · needs_review · 0.93 · 模型待复核、短 JD
+- Microsoft · [Senior Customer Experience Engineering Manager](<https://www.adzuna.com/land/ad/6017331790?se=zA7btDT-8RGY_vHukuzKqQ&utm_medium=api&utm_source=aa2b179f&v=C297F4B072EBAC991E5D07931C37A49F7AED1AF9>) · needs_review · 0.93 · 模型待复核、短 JD
+- Salesforce · [Senior/Lead Engineer, Performance Engineering](<https://www.adzuna.com/land/ad/6016375681?se=DAZP3J798RGkMJcoDXjDjw&utm_medium=api&utm_source=aa2b179f&v=B8A1F59E341C4D5614605B0473DE9B702BDF1B63>) · needs_review · 0.96 · 模型待复核、短 JD
+- Salesforce · [Software Engineer](<https://freehire.me/api/v1/go/software-engineer-salesforce-otxdizie?src=web>) · needs_review · 0.96 · 模型待复核
+- Microsoft · [Principal Cloud Network Engineer](<https://freehire.me/api/v1/go/principal-cloud-network-engineer-microsoft-ed4tijm3?src=web>) · needs_review · 0.97 · 模型待复核、短 JD
+- Salesforce · [Principal Backend Software Engineer, Agentforce Operations](<https://freehire.me/api/v1/go/principal-backend-software-engineer-agentforce-operations-salesforce-s4t4vddb?src=web>) · needs_review · 0.97 · 模型待复核、短 JD
+- Salesforce · [Principal Software Engineer (PMTS), Research & Insights](<https://www.adzuna.com/land/ad/6016374173?se=sily4J798RGwR-gctU1baw&utm_medium=api&utm_source=aa2b179f&v=D97F08D97BA5B467C21D0ECED8BE3924A1C72024>) · needs_review · 0.97 · 模型待复核、短 JD
+- Salesforce · [Software Engineer II - Slack Developer Workspaces](<https://freehire.me/api/v1/go/software-engineer-ii-slack-developer-workspaces-salesforce-egouszj5?src=web>) · needs_review · 0.97 · 模型待复核、短 JD
+- TikTok · [(General Hire)Machine Learning Engineer Graduate (TikTok Recommendation) - 2027 Start](<https://freehire.me/api/v1/go/general-hire-machine-learning-engineer-graduate-tiktok-recommendation-2027-start-tiktok-ldwz4gek?src=web>) · needs_review · 0.97 · 模型待复核、短 JD
+- Salesforce · [Senior Performance Engineer](<https://www.adzuna.com/land/ad/6017071023?se=5uU_kQL-8RG1huv9FxMNRw&utm_medium=api&utm_source=aa2b179f&v=2890383D34CAB282AD081218DEBE6A114037EEB9>) · needs_review · 0.99 · 模型待复核、短 JD
+- Salesforce · [Software Engineer](<https://www.adzuna.com/land/ad/6017068550?se=5uU_kQL-8RG1huv9FxMNRw&utm_medium=api&utm_source=aa2b179f&v=DA701C11F349A5B40D3598B959BD8B7344E4FB03>) · needs_review · 0.99 · 模型待复核、短 JD
+- Salesforce · [Software Engineering SMTS](<https://www.adzuna.com/land/ad/6017072183?se=Gg_ekAL-8RGnXsKDd3zf8A&utm_medium=api&utm_source=aa2b179f&v=B450A2E2C05BB5944CC50B2BA67DC01FECB98EAA>) · needs_review · 0.99 · 模型待复核、短 JD
+- TikTok · [(General Hire) Machine Learning Engineer Graduate (Performance Monetization) - 2027 Start (PhD)](<https://freehire.me/api/v1/go/general-hire-machine-learning-engineer-graduate-performance-monetization-2027-start-phd-tiktok-uemzrwru?src=web>) · needs_review · 0.99 · 模型待复核、短 JD
+- TikTok · [(General Hire) Machine Learning Engineer Graduate (Performance Monetization) - 2027 Start](<https://freehire.me/api/v1/go/general-hire-machine-learning-engineer-graduate-performance-monetization-2027-start-tiktok-mo6cy7wp?src=web>) · needs_review · 0.99 · 模型待复核、短 JD
+- TikTok · [Senior AI Agent Software Engineer - TikTok](<https://freehire.me/api/v1/go/senior-ai-agent-software-engineer-tiktok-tiktok-hy7m4g2a?src=web>) · needs_review · 1.00 · 模型待复核、短 JD
+
+## adjacent（90）
+
+- OpenRouter · [Software Engineer, Provider Ecosystem](<https://jobs.ashbyhq.com/openrouter/13d6e707-57b9-4381-a716-0cdd9d26b4a0>) · adjacent · 0.15 · 低置信度
+- Etched · [Developer Experience Engineer](<https://jobs.ashbyhq.com/Etched/3f83fd5f-5e50-403a-9a03-7ddb56502f49>) · adjacent · 0.17 · 低置信度
+- Apple · [Senior Machine Learning Engineer – Ads Signals Intelligence & Information Retrieval](<https://freehire.me/api/v1/go/senior-machine-learning-engineer-ads-signals-intelligence-information-retrieval-apple-4wtieusg?src=web>) · adjacent · 0.19 · 低置信度
+- Cerebras · [AI Fleet Platform Software Engineer](<https://jobs.ashbyhq.com/cerebras/89ed36d3-d7e4-4c41-b466-2e39a30a84f4>) · adjacent · 0.20 · 低置信度
+- Apple · [AIML Search Architect - Services Special Projects](<https://freehire.me/api/v1/go/aiml-search-architect-services-special-projects-apple-453a5no3?src=web>) · adjacent · 0.21 · 低置信度
+- TikTok · [Senior Machine Learning Engineer (Multiple Positions)](<https://freehire.me/api/v1/go/senior-machine-learning-engineer-multiple-positions-tiktok-e42a5cfi?src=web>) · adjacent · 0.25 · 低置信度
+- Crusoe · [Senior Staff Data Center Readiness Engineer](<https://jobs.ashbyhq.com/Crusoe/4b2b006b-9ce8-4b36-bfc1-9be25164ced2>) · adjacent · 0.31 · 低置信度
+- Apple · [Machine Learning Engineer - Data & Evaluation Infrastructure](<https://freehire.me/api/v1/go/machine-learning-engineer-data-evaluation-infrastructure-apple-cfipoznh?src=web>) · adjacent · 0.32 · 低置信度
+- CoreWeave · [Senior Network Capacity Planner](<https://coreweave.com/careers/job?4728781006&board=coreweave&gh_jid=4728781006>) · adjacent · 0.32 · 低置信度
+- CoreWeave · [Senior Firmware Engineer, FPGA](<https://coreweave.com/careers/job?4731042006&board=coreweave&gh_jid=4731042006>) · adjacent · 0.32 · 低置信度
+- Microsoft · [Principal Networking Hardware Engineer and/or Senior Principal Networking Hardware Engineer](<https://freehire.me/api/v1/go/principal-networking-hardware-engineer-and-or-senior-principal-networking-hardware-engineer-microsoft-p2tsjep2?src=web>) · adjacent · 0.32 · 低置信度
+- Cerebras · [Software Engineer, Cluster Deployment](<https://jobs.ashbyhq.com/cerebras/63b9c135-ce5d-4898-8e4d-9422d39e4ca6>) · adjacent · 0.32 · 低置信度
+- Tenstorrent · [Sr. Engineer, Performance Infrastructure (RISC-V)](<https://job-boards.greenhouse.io/tenstorrent/jobs/5248013007>) · adjacent · 0.32 · 低置信度
+- Salesforce · [Principal Backend Software Engineer (Agentforce Operations)](<https://freehire.me/api/v1/go/principal-backend-software-engineer-agentforce-operations-salesforce-bggo2r4w?src=web>) · adjacent · 0.33 · 低置信度
+- ScaleDown · [Platform Engineer](<https://freehire.me/api/v1/go/platform-engineer-scaledown-upk7ci7l?src=web>) · adjacent · 0.33 · 低置信度
+- Crusoe · [Senior Infrastructure Engineer](<https://jobs.ashbyhq.com/Crusoe/9a183c7b-31d0-4814-8f0f-b0beecfd4922>) · adjacent · 0.35 · 低置信度
+- IBM · [Managing Consultant, Data Architect](<https://freehire.me/api/v1/go/managing-consultant-data-architect-ibm-egq6pl5f?src=web>) · adjacent · 0.35 · 低置信度
+- Salesforce · [Principal Software Engineer - Edge Network](<https://freehire.me/api/v1/go/principal-software-engineer-edge-network-salesforce-ehtcs6ss?src=web>) · adjacent · 0.35 · 短 JD、低置信度
+- OpenRouter · [Engineering Manager, Provider Ecosystem](<https://jobs.ashbyhq.com/openrouter/3dc7b628-b92b-45e4-a13b-43621f3056a9>) · adjacent · 0.35 · 低置信度
+- Microsoft · [Senior Software Engineer](<https://freehire.me/api/v1/go/senior-software-engineer-microsoft-zcqygwr4?src=web>) · adjacent · 0.36 · 低置信度
+- Oracle · [Lead Principal Core Infrastructure Engineer](<https://freehire.me/api/v1/go/lead-principal-core-infrastructure-engineer-oracle-vdbt4hws?src=web>) · adjacent · 0.36 · 低置信度
+- IBM · [Managing Consultant, Data Architect](<https://freehire.me/api/v1/go/managing-consultant-data-architect-ibm-ke2qbao7?src=web>) · adjacent · 0.37 · 低置信度
+- Oracle · [Principal Core Infrastructure Engineer](<https://freehire.me/api/v1/go/principal-core-infrastructure-engineer-oracle-crki3lrn?src=web>) · adjacent · 0.37 · 低置信度
+- Oracle · [Senior Core Infrastructure Engineer](<https://freehire.me/api/v1/go/senior-core-infrastructure-engineer-oracle-p34um4ji?src=web>) · adjacent · 0.37 · 低置信度
+- Reflection · [Member of Technical Staff, Data Ingestion Engineer](<https://jobs.ashbyhq.com/reflectionai/d85b167c-10cb-4ae6-b792-09afe8a6d3c2>) · adjacent · 0.37 · 低置信度
+- Apple · [Senior Data Engineering Manager - Service Special Projects](<https://freehire.me/api/v1/go/senior-data-engineering-manager-service-special-projects-apple-bg2fnb6o?src=web>) · adjacent · 0.39 · 低置信度
+- CoreWeave · [Senior Engineer II, Storage](<https://coreweave.com/careers/job?4734487006&board=coreweave&gh_jid=4734487006>) · adjacent · 0.39 · 低置信度
+- Crusoe · [Engineering Manager, Data Platform](<https://jobs.ashbyhq.com/Crusoe/a603f157-4346-42a4-82ea-7bd67c11548f>) · adjacent · 0.39 · 低置信度
+- Crusoe · [Senior Network Engineer, Network Architecture (Contract)](<https://jobs.ashbyhq.com/Crusoe/bf236466-dee0-482d-bc28-0f8671227aa0>) · adjacent · 0.39 · 低置信度
+- CoreWeave · [Senior Hardware Engineer, Server Infrastructure](<https://coreweave.com/careers/job?4717262006&board=coreweave&gh_jid=4717262006>) · adjacent · 0.39 · 低置信度
+- Oracle · [Director, Core Infrastructure Engineering](<https://freehire.me/api/v1/go/director-core-infrastructure-engineering-oracle-otlpruyi?src=web>) · adjacent · 0.39 · 低置信度
+- Salesforce · [Summer 2027 Intern - DevOps Engineer - Security & Government](<https://freehire.me/api/v1/go/summer-2027-intern-devops-engineer-security-government-salesforce-b4zdxzci?src=web>) · adjacent · 0.39 · 短 JD、低置信度
+- Reflection · [Member of Technical Staff - Engineering Lead, Shared Services](<https://jobs.ashbyhq.com/reflectionai/349b9229-a122-4d63-9f9e-835fbef1063a>) · adjacent · 0.39 · 低置信度
+- Apple · [Senior ML Research Engineer, AI Evaluation Platform](<https://freehire.me/api/v1/go/senior-ml-research-engineer-ai-evaluation-platform-apple-inc-x4i2hqdt?src=web>) · adjacent · 0.40 · 低置信度
+- Microsoft · [Software Engineer II/Senior Software Engineer - CTJ - TS/SCI](<https://freehire.me/api/v1/go/software-engineer-ii-senior-software-engineer-ctj-ts-sci-microsoft-io47ekm4?src=web>) · adjacent · 0.40 · 低置信度
+- Oracle · [Lead Principal Application Software Engineer](<https://freehire.me/api/v1/go/lead-principal-application-software-engineer-oracle-k3qm2s33?src=web>) · adjacent · 0.40 · 低置信度
+- Oracle · [Lead Principal Core Infrastructure Engineer](<https://freehire.me/api/v1/go/lead-principal-core-infrastructure-engineer-oracle-cgb244ov?src=web>) · adjacent · 0.40 · 低置信度
+- Oracle · [Lead Principal Platform Software Engineer, AI Acceleration, Developer Tools](<https://www.adzuna.com/details/6005864096?utm_medium=api&utm_source=aa2b179f>) · adjacent · 0.40 · 低置信度
+- Oracle · [Principal Software Engineer, Core Infrastructure](<https://freehire.me/api/v1/go/principal-software-engineer-core-infrastructure-oracle-x7jlsm4q?src=web>) · adjacent · 0.40 · 低置信度
+- Bretton AI · [Software Engineer, Infrastructure](<https://jobs.ashbyhq.com/brettonai/4216c365-eaff-4334-9e17-1554d8db80d3>) · adjacent · 0.40 · 低置信度
+- Oracle · [Principal Core Infrastructure Engineer](<https://freehire.me/api/v1/go/principal-core-infrastructure-engineer-oracle-hjf2smpk?src=web>) · adjacent · 0.41 · 低置信度
+- Etched · [Supercomputing Engineer, Fleet Software](<https://jobs.ashbyhq.com/Etched/5726311f-4db2-4c95-8628-d9c8f0f9639d>) · adjacent · 0.41 · 低置信度
+- Reflection · [Member of Technical Staff - Engineering Lead, Data Acquisition](<https://jobs.ashbyhq.com/reflectionai/90f44c78-5612-40ca-91b8-71575d774cf9>) · adjacent · 0.41 · 低置信度
+- Apple · [Software Engineering Manager, ACDI](<https://freehire.me/api/v1/go/software-engineering-manager-acdi-apple-3kgu72lq?src=web>) · adjacent · 0.43 · 低置信度
+- Oracle · [Senior Manager, Core Infrastructure Engineering](<https://freehire.me/api/v1/go/senior-manager-core-infrastructure-engineering-oracle-rllfhwah?src=web>) · adjacent · 0.43 · 低置信度
+- Oracle · [Senior Network Developer - Topology Scaling](<https://freehire.me/api/v1/go/senior-network-developer-topology-scaling-oracle-bl6k4i5l?src=web>) · adjacent · 0.44 · 低置信度
+- Oracle · [Software Developer 2](<https://freehire.me/api/v1/go/software-developer-2-oracle-corporation-6hwqiwjw?src=web>) · adjacent · 0.44 · 低置信度
+- Oracle · [Lead Principal Network Services Engineer, Oracle Video Edge](<https://freehire.me/api/v1/go/lead-principal-network-services-engineer-oracle-video-edge-oracle-uqily5oc?src=web>) · adjacent · 0.45 · 低置信度
+- Microsoft · [Senior Software Engineer](<https://freehire.me/api/v1/go/senior-software-engineer-microsoft-of3jqog7?src=web>) · adjacent · 0.47 · 低置信度
+- Oracle · [Lead Principal Platform Software Engineer](<https://freehire.me/api/v1/go/lead-principal-platform-software-engineer-oracle-r6dqhjav?src=web>) · adjacent · 0.47 · 低置信度
+- Oracle · [Senior Core Infrastructure Engineer](<https://freehire.me/api/v1/go/senior-core-infrastructure-engineer-oracle-corporation-hnok7kdb?src=web>) · adjacent · 0.47 · 低置信度
+- OpenRouter · [Software Engineer, Platform](<https://jobs.ashbyhq.com/openrouter/47c2bcd2-f71c-47a6-831f-a4130d607a7b>) · adjacent · 0.47 · 低置信度
+- TensorWave · [Senior Staff Infrastructure Engineer - Virtualization](<https://jobs.ashbyhq.com/TensorWave/8d51aebf-8184-452c-bff0-fbfe20ee7040>) · adjacent · 0.47 · 低置信度
+- Oracle · [Principal Platform Software Engineer](<https://freehire.me/api/v1/go/principal-platform-software-engineer-oracle-ae5dmqjj?src=web>) · adjacent · 0.48 · 低置信度
+- Oracle · [Principal Platform Software Engineer](<https://freehire.me/api/v1/go/principal-platform-software-engineer-oracle-imfjbzv6?src=web>) · adjacent · 0.48 · 低置信度
+- Apple · [Senior ML Research Engineer, AI Evaluation Platform](<https://freehire.me/api/v1/go/senior-ml-research-engineer-ai-evaluation-platform-apple-6tjqtuki?src=web>) · adjacent · 0.49 · 低置信度
+- Salesforce · [Senior Software Engineer, Data Infrastructure](<https://freehire.me/api/v1/go/senior-software-engineer-data-infrastructure-salesforce-ztol52qf?src=web>) · adjacent · 0.49 · 低置信度
+- Microsoft · [Principal Software Engineering Manager - Azure Hardware & Systems](<https://freehire.me/api/v1/go/principal-software-engineering-manager-azure-hardware-systems-microsoft-lwhd2p7t?src=web>) · adjacent · 0.51 · 低置信度
+- Oracle · [Senior Principal Linux Kernel Engineer](<https://freehire.me/api/v1/go/senior-principal-linux-kernel-engineer-oracle-kvvp5oxl?src=web>) · adjacent · 0.51 · 低置信度
+- CoreWeave · [Staff Software Engineer, Developer Experience](<https://coreweave.com/careers/job?4678600006&board=coreweave&gh_jid=4678600006>) · adjacent · 0.52 · 低置信度
+- Microsoft · [Networking Hardware Engineer II and/or Senior Networking Hardware Engineer](<https://freehire.me/api/v1/go/networking-hardware-engineer-ii-and-or-senior-networking-hardware-engineer-microsoft-fm2kyxun?src=web>) · adjacent · 0.52 · 低置信度
+- Microsoft · [Software Engineer - CTJ - TS/SCI](<https://freehire.me/api/v1/go/software-engineer-ctj-ts-sci-microsoft-cfedu54u?src=web>) · adjacent · 0.52 · 低置信度
+- Microsoft · [Software Engineer II - CTJ - Poly](<https://freehire.me/api/v1/go/software-engineer-ii-ctj-poly-microsoft-7yhez7eg?src=web>) · adjacent · 0.52 · 低置信度
+- Microsoft · [Software Engineer II](<https://freehire.me/api/v1/go/software-engineer-ii-microsoft-zs2cc35i?src=web>) · adjacent · 0.52 · 低置信度
+- Oracle · [Senior Core Infrastructure Engineer](<https://freehire.me/api/v1/go/senior-core-infrastructure-engineer-oracle-rcllf7og?src=web>) · adjacent · 0.52 · 低置信度
+- Oracle · [Senior Core Infrastructure Engineer](<https://freehire.me/api/v1/go/senior-core-infrastructure-engineer-oracle-zuouhfvc?src=web>) · adjacent · 0.52 · 低置信度
+- Qualcomm · [Software Engineer, Staff – DevOps](<https://freehire.me/api/v1/go/software-engineer-staff-devops-qualcomm-rntwe7rb?src=web>) · adjacent · 0.52 · 低置信度
+- Vultr · [Senior Network Engineer - Peering & Interconnection](<https://freehire.me/api/v1/go/senior-network-engineer-peering-interconnection-vultr-drgpbfgf?src=web>) · adjacent · 0.52 · 低置信度
+- Microsoft · [Firmware Engineer II](<https://freehire.me/api/v1/go/firmware-engineer-ii-microsoft-fnupaplw?src=web>) · adjacent · 0.53 · 低置信度
+- Microsoft · [Software Engineering, CoreAI](<https://freehire.me/api/v1/go/software-engineering-coreai-microsoft-pwylzuaa?src=web>) · adjacent · 0.53 · 低置信度
+- CoreWeave · [Staff Engineer, Data Infrastructure Services](<https://coreweave.com/careers/job?4702775006&board=coreweave&gh_jid=4702775006>) · adjacent · 0.55 · 低置信度
+- Microsoft · [Principal Software Engineer](<https://freehire.me/api/v1/go/principal-software-engineer-microsoft-5potko2m?src=web>) · adjacent · 0.55 · 低置信度
+- Microsoft · [Senior Software Engineer](<https://freehire.me/api/v1/go/senior-software-engineer-microsoft-ihe2djcs?src=web>) · adjacent · 0.55 · 低置信度
+- Oracle · [Senior Core Infrastructure Engineer](<https://freehire.me/api/v1/go/senior-core-infrastructure-engineer-oracle-nubdukju?src=web>) · adjacent · 0.55 · 低置信度
+- Oracle · [Senior Director, Core Infrastructure Engineering](<https://freehire.me/api/v1/go/senior-director-core-infrastructure-engineering-oracle-77yyoety?src=web>) · adjacent · 0.56 · 低置信度
+- IREN · [Software Development Manager, Platform Engineering (Kubernetes Platform)](<https://freehire.me/api/v1/go/software-development-manager-platform-engineering-kubernetes-platform-iren-lwumanc4?src=web>) · adjacent · 0.56 · 低置信度
+- Reflection · [Member of Technical Staff - Engineering Lead, Data Platform](<https://jobs.ashbyhq.com/reflectionai/b8aa9e15-39c1-416d-bdca-9f06244ac5af>) · adjacent · 0.56 · 低置信度
+- Microsoft · [Software Engineer II - AI Infrastructure](<https://freehire.me/api/v1/go/software-engineer-ii-ai-infrastructure-microsoft-3jh7ccvy?src=web>) · adjacent · 0.57 · 低置信度
+- Apple · [DevOps Engineer](<https://freehire.me/api/v1/go/devops-engineer-apple-5e5sfj4l?src=web>) · adjacent · 0.57 · 低置信度
+- Apple · [Senior Machine Learning Engineer, Proactive - AI & Runtime Systems](<https://freehire.me/api/v1/go/senior-machine-learning-engineer-proactive-ai-runtime-systems-apple-lugzbwba?src=web>) · adjacent · 0.57 · 低置信度
+- IBM · [Entry Level Software Developer-Tucson-AZ](<https://freehire.me/api/v1/go/entry-level-software-developer-tucson-az-ibm-lav5jbvg?src=web>) · adjacent · 0.57 · 低置信度
+- Oracle · [Principal Platform Software Engineer](<https://freehire.me/api/v1/go/principal-platform-software-engineer-oracle-ni24c6il?src=web>) · adjacent · 0.57 · 低置信度
+- Microsoft · [Software Engineer](<https://freehire.me/api/v1/go/software-engineer-microsoft-hshx3ei3?src=web>) · adjacent · 0.59 · 低置信度
+- Microsoft · [Principal Firmware Architect](<https://freehire.me/api/v1/go/principal-firmware-architect-microsoft-rpnngj2j?src=web>) · adjacent · 0.59 · 低置信度
+- Microsoft · [Principal Software Engineer- CTJ-Poly](<https://freehire.me/api/v1/go/principal-software-engineer-ctj-poly-microsoft-gp3nbbpz?src=web>) · adjacent · 0.59 · 低置信度
+- Oracle · [Software Developer 2](<https://freehire.me/api/v1/go/software-developer-2-oracle-rsnzm3xr?src=web>) · adjacent · 0.59 · 短 JD、低置信度
+- Cerebras · [Senior Software Engineer, Inference Cloud](<https://jobs.ashbyhq.com/cerebras/5f0910ab-d750-4dd4-af43-21446237b45c>) · adjacent · 0.59 · 低置信度
+- Microsoft · [Principal Software Engineer, Services & Backend Infrastructure - AI Experiences, Microsoft Edge](<https://freehire.me/api/v1/go/principal-software-engineer-services-backend-infrastructure-ai-experiences-microsoft-edge-microsoft-mskjklrx?src=web>) · adjacent · 0.69 · 短 JD
+- Oracle · [Lead Principal Core Infrastructure Engineer](<https://www.adzuna.com/land/ad/6017068891?se=5uU_kQL-8RG1huv9FxMNRw&utm_medium=api&utm_source=aa2b179f&v=C0651F6794D7D908E8F32BF4CEAB6FBD38ECFBEF>) · adjacent · 0.85 · 短 JD
+- Oracle · [Core Infrastructure Engineer 2](<https://www.adzuna.com/land/ad/6017068605?se=5uU_kQL-8RG1huv9FxMNRw&utm_medium=api&utm_source=aa2b179f&v=E8A975E426D552C68C7DE1F43C48E57AE1019749>) · adjacent · 0.88 · 短 JD

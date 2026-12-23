@@ -13,10 +13,12 @@ To add a company: insert a row below in alphabetical order by company name. To s
 | Baseten | https://www.baseten.co/careers/ | ML model serving/deployment platform |
 | Databricks | https://www.databricks.com/company/careers | Data + AI platform; verified via freehire company_slug `databricks` |
 | Datology AI | https://www.datologyai.com/careers | Data curation for model training |
+| Deep Infra | https://jobs.gem.com/deep-infra | Inference platform for open models; Gem-hosted job board |
 | Fireworks AI | https://fireworks.ai/careers | Inference + training platform for open models; verified via freehire company_slug `fireworks-ai`, hosted on Ashby |
 | Google | https://careers.google.com | Large-scale AI infra (search broadly, e.g. "Google DeepMind", "Google Cloud AI") |
 | Lambda | https://lambdalabs.com/careers | GPU cloud |
 | Meta | https://www.metacareers.com | Large-scale AI infra |
+| Modular | https://www.modular.com/company/careers | Mojo language + MAX inference/serving platform |
 | Modal Labs | https://modal.com/careers | Serverless compute for AI; verified this session on Ashby (`jobs.ashbyhq.com/modal`) |
 | Nebius | https://careers.nebius.com | AI cloud infra; verified this session, Greenhouse-hosted |
 | NVIDIA | https://nvidia.com/careers | GPU/AI infra, huge surface area - narrow the search query |

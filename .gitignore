@@ -5,3 +5,4 @@ __pycache__/
 .venv/
 scrape_state/
 prep-briefs/
+.env.local

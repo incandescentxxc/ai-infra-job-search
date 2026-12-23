@@ -11,3 +11,11 @@ Python 任务从公司配置和公开职位源建立快照，先筛美国岗位�
 ## 验收
 
 执行计划列出每批检查。开发时保留本地实验数据，日更任务要求同一输入重复运行不重复分类。所有时间以 UTC 持久化，界面按浏览器时区呈现。
+
+## 采集和复核
+
+Python 3.11+ 和 curl，无第三方 Python 依赖。入口为 `python3 tools/daily.py`。默认只回放本地快照。加 `--fetch` 刷新公司列表与美国岗位，`--jev N --luna M` 分别限制本次新增模型请求量。设置环境变量 TYPESAFE_API_KEY 和 OPENAI_API_KEY，或使用本机 .env.local。默认零次付费调用。
+
+- 公司集合来自 track_list.json 的 active 项和 phase2.json 的实验公司。每次对 Freehire 执行美国近七天的关键词及 vLLM 技能查询。新公司进入独立候选池，验证后才写进配置。
+- 招聘板优先 Ashby 和 Greenhouse，退回 Freehire 时限定美国近 30 天，翻页读取。快照和 SQLite 在 scrape_state/phase2/。空的聚合搜索结果不能证明公司停止招聘。
+- 小公司按工程部门或技术标题筛选。大型企业增加专项标题和 JD 技术词召回。无职级排除。Jev 使用 tools/jev_request.json；Luna 仅处理有标记的岗位，独立读取同一份正文，不接收上游结论。缓存按请求内容寻址。实验脚本保留离线回放入口，日更输出在 daily/ 子目录。

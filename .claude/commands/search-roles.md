@@ -26,7 +26,7 @@ For each company in scope, in order of preference:
 1. **Known ATS + slug.** If `track_list.json` already records a confirmed `ats` (`greenhouse` or `ashby`) and slug, go straight to the direct API - skip freehire entirely for this company:
    - Greenhouse: `curl -s https://boards-api.greenhouse.io/v1/boards/<slug>/jobs?content=true`
    - Ashby: `curl -s https://api.ashbyhq.com/posting-api/job-board/<slug>`
-2. **Unresolved company - use freehire for discovery.** Try `bun run .agents/skills/freehire-search/cli/src/cli.ts search -q "<company name>" --limit 5 --format json` to find a `company_slug` and infer the likely ATS from the `url` field's domain (`job-boards.greenhouse.io` or `jobs.ashbyhq.com`). Once you have a slug and ATS guess, verify it against the direct API (step 1's URLs) before trusting it - if the direct API 404s, fall back to using freehire itself as the search source for this company and note in `track_list.json` that direct-API resolution failed.
+2. **Unresolved company - use freehire for discovery.** Try `bun run .agents/skills/freehire-search/cli/src/cli.ts search --country us -q "<company name>" --limit 5 --format json` to find a `company_slug` and infer the likely ATS from the `url` field's domain (`job-boards.greenhouse.io` or `jobs.ashbyhq.com`). Once you have a slug and ATS guess, verify it against the direct API (step 1's URLs) before trusting it - if the direct API 404s, fall back to using freehire itself as the search source for this company and note in `track_list.json` that direct-API resolution failed.
 3. **Neither works.** If the ATS is something other than Greenhouse/Ashby (Lever, Workday, a custom careers page) and freehire has no data either, use `WebSearch`/`WebFetch` per `.claude/skills/web-research/SKILL.md`. This is the case `/add-portal` exists for - if a company keeps landing here across runs, that's the signal to scaffold it a dedicated CLI instead of repeating ad hoc WebFetch every time.
 
 If a company can't be resolved by any path, say so plainly to the user and move on - don't silently skip it. Write whatever was learned (confirmed ATS + slug, or confirmed freehire incompleteness) back into `track_list.json` regardless of which path worked.
@@ -34,6 +34,9 @@ If a company can't be resolved by any path, say so plainly to the user and move 
 ---
 
 ## Step 2: Search Each Company
+
+All project Freehire requests, including discovery and every page, require `--country us` (API `countries=us`). Never apply seniority filters. Confirm US work location or US remote eligibility against the posting, including direct ATS results. Hold conflicting or ambiguous locations for verification. Exclude overseas-only jobs from US results.
+
 
 **When using a direct ATS API (Step 1.1):** fetch the full current listing - no date filter. The API only returns currently-open postings, so there is nothing to filter for availability, and these companies commonly run long-lived "evergreen" listings (a role open for a year is not stale, it's just still open) - a recency filter would silently discard real, current postings. Use the `department`/`departments` field from the response as the primary noise filter (see Step 3) instead of a date cutoff.
 
@@ -51,7 +54,7 @@ Not the final verdict - a cost-control step before the expensive full-JD read in
 
 **Title-level filter (apply to what survives the department filter, or to everything on the freehire-only path):**
 
-- **Immediate exclude** on title alone: "Forward Deployed Engineer", "Security Engineer", "GRC Analyst", "Security Operations Lead", any Sales/Marketing/Recruiting/Product Manager/Product Designer/Solutions Architect/Account Executive/Customer Success/Facilities/Accounting title, "Staff Engineer"/"Staff Software Engineer"/"Staff ML Engineer"/"Staff Platform Engineer" (explicit Staff seniority tier - but **not** "Member of Technical Staff", which is a generic IC title, not a Staff tier), "Engineering Manager"/"Manager"/"Head of Engineering" or any people-management title (management track is excluded regardless of the team's domain - see the classifier rubric's pattern 6).
+- **Immediate exclude** on title alone: "Forward Deployed Engineer", "Security Engineer", "GRC Analyst", "Security Operations Lead", any Sales/Marketing/Recruiting/Product Manager/Product Designer/Solutions Architect/Account Executive/Customer Success/Facilities/Accounting title. Keep all levels and management tracks, including Staff and Engineering Manager. Evaluate the team scope for managers.
 - **Keep for Step 5:** anything with Engineer/Research Engineer/Member of Technical Staff/Platform/Infrastructure/Inference in the title that isn't caught by an exclude rule above. When genuinely unsure, keep it - Step 5's full rubric is the real filter, and **title framing is not reliable in either direction**: "Software Engineer - Dedicated Inference" and "AI Inference Engineer" have both turned out, on full JD read, to be product-engineering and forward-deployed roles respectively despite infra-sounding titles, while "Software Engineer - Model Products" turned out to be core serving infra despite a product-sounding title. Don't let a promising or discouraging title substitute for Step 5.
 
 ## Step 4: Ghost-Job Check on Kept Results
@@ -75,7 +78,7 @@ Each agent returns a JSON array, one object per role:
   "corrected_url": "<only if the original URL was a ghost job and a live one was found>",
   "verdict": "strong_fit" | "adjacent" | "excluded",
   "verdict_reason": "<one sentence, quoting the JD if the reasoning isn't obvious from the title>",
-  "matched_exclude_pattern": "<one of the 6 hard-exclude pattern names, only if verdict is excluded>"
+  "matched_exclude_pattern": "<one of the 5 hard-exclude pattern names, only if verdict is excluded>"
 }
 ```
 
@@ -94,6 +97,8 @@ Write every result from this run (kept and excluded, at every stage) into `scrap
       "title": "...",
       "company": "...",
       "url": "...",
+      "level": "<explicit level or Unknown>",
+      "track": "<IC, Management or Unknown>",
       "first_seen": "YYYY-MM-DD",
       "deadline": "YYYY-MM-DD" | null,
       "title_filter": "kept" | "excluded",
@@ -114,6 +119,8 @@ A role excluded at the title-filter stage (Step 3) never reaches Step 5, so it k
 
 Then update that company's `last_scraped_date` in `track_list.json` to today, and fill in any newly-resolved `portal_resolution` fields from Step 1, plus any URL-reliability notes discovered in Step 4.
 
+Revisit old exclusions based on seniority or management before deduplication. Populate level and track separately for display, using Unknown for missing information. MTS alone does not imply Staff.
+
 Only present roles not already presented in a prior run (check `scrape_state/seen_roles.json` for an existing `verdict` before re-triaging, unless `--all` was passed).
 
 ---
@@ -128,8 +135,8 @@ Only present roles not already presented in a prior run (check `scrape_state/see
 Found X postings. Y strong fit, Z adjacent, W excluded (title filter: a, full-JD read: b), V expired/ghost.
 
 ### Strong Fit
-| # | Title | Company | Location | Why | URL |
-|---|-------|---------|----------|-----|-----|
+| # | Title | Company | Location | Level | Track | Why | URL |
+|---|-------|---------|----------|-------|-------|-----|-----|
 | 1 | ... | ... | ... | <one-line reason> | [Link](...) |
 
 ### Adjacent
@@ -147,4 +154,4 @@ If any company could not be resolved to a working portal (Step 1 failure), list 
 3. The Step 3 title filter is a cost-control pre-filter, never the final verdict - a role only gets `strong_fit`/`adjacent`/`excluded` after Step 5's full-JD read.
 4. Company-scoped searches use a 30-day recency filter by default (Step 2) - widen to unfiltered only as a deliberate, disclosed one-off when a company's yield looks suspiciously low.
 5. `companies.md` is the human-editable source of truth for *which* companies to track; `track_list.json` is the agent-maintained record of *how* to search them. Keep them reconciled every run (Step 0.2).
-6. Every hard-exclude verdict names which of the 6 patterns triggered it, so a human can spot-check the classifier's judgment later.
+6. Every hard-exclude verdict names which of the 5 patterns triggered it, so a human can spot-check the classifier's judgment later.

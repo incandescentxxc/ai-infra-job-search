@@ -156,6 +156,19 @@
       "added_source": "user request",
       "last_scraped_date": null
     },
+    "deep-infra": {
+      "name": "Deep Infra",
+      "careers_url": "https://jobs.gem.com/deep-infra",
+      "ats": "gem",
+      "portal_resolution": {
+        "freehire_company_slug": null,
+        "notes": "Gem-hosted job board (jobs.gem.com/deep-infra). User-provided example posting: jobs.gem.com/deep-infra/am9icG9zdDoaWB_Mo4lskiExP5G2jmQ2. Not yet resolved for bulk API access - try direct scrape of the board listing page on first run."
+      },
+      "status": "active",
+      "added_date": "2026-09-18",
+      "added_source": "user request",
+      "last_scraped_date": null
+    },
     "google": {
       "name": "Google",
       "careers_url": "https://careers.google.com",
@@ -271,6 +284,19 @@
       "status": "active",
       "added_date": "2026-09-06",
       "added_source": "user-provided",
+      "last_scraped_date": null
+    },
+    "modular": {
+      "name": "Modular",
+      "careers_url": "https://www.modular.com/company/careers",
+      "ats": "unverified",
+      "portal_resolution": {
+        "freehire_company_slug": null,
+        "notes": "Not yet resolved. Makers of Mojo and the MAX inference/serving platform."
+      },
+      "status": "active",
+      "added_date": "2026-09-27",
+      "added_source": "user request",
       "last_scraped_date": null
     },
     "sail": {
