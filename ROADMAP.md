@@ -121,3 +121,5 @@ Freehire 实测中，加 vLLM 后总数从 8,490 降至 246。要确认漏掉了
 [七天运行报告](https://github.com/incandescentxxc/ai-infra-job-search/blob/dashboard-data/WEEK.md)随下一轮成功发布生成。验收时同时检查定时发布连续性、待筛积压、模型启用状态、复用量和费用。
 
 用户看板默认仅 Strong Fit，可切换加入 Adjacent。人工判断和测试集管理移到开发者本地，优先积累分类边界难例。
+
+[开发者标注与评测](EVALUATION.md)已可本地运行。下一步用人工标签验证通用平台与客户交付边界、短 JD 补全与分歧路由，再从普通岗位独立分层抽样评估整体质量。

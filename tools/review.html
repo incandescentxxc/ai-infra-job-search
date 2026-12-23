@@ -1,0 +1,81 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Infra Scout · 人工标注</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1200px;padding:24px;background:#f4f7f5;color:#18352f;font:14px/1.6 system-ui}
+header,nav,.line{display:flex;align-items:center;gap:12px;flex-wrap:wrap}header{justify-content:space-between}
+header b{font-size:20px}small,#stats,summary{color:#516962}small{letter-spacing:1px}nav{margin:24px 0 16px}
+main{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:20px;align-items:start}
+aside,article{padding:24px;background:white;border:1px solid #dce4e0;border-radius:16px}
+aside{position:sticky;top:16px}h2{margin:6px 0 12px;line-height:1.35}h3{margin:0 0 10px}
+#jd{white-space:pre-wrap;overflow-wrap:anywhere;font-size:15px;line-height:1.7;margin-top:22px;border-top:1px solid #ddd;padding-top:18px}
+a{color:#136856}button,select,input,textarea{font:inherit;padding:8px 12px;border:1px solid #d4e0da;background:white;border-radius:8px;color:inherit}
+button,summary,select{cursor:pointer}button:hover{background:#eef7ed}button:disabled{opacity:.45;cursor:default}
+#choices button,textarea,aside select,#save{width:100%;margin:4px 0;text-align:left}
+#choices .active{background:#e6f5ee;border-color:#11624e;font-weight:bold}#save{background:#125448;color:white;text-align:center;padding:12px}
+#status{font-size:13px;color:#875311}#stats{margin-left:auto}#reason{margin-top:16px}
+details{margin-top:16px;font-size:13px}progress{accent-color:#136856;max-width:100%}
+@media(max-width:780px){body{padding:14px}main{grid-template-columns:1fr}aside{position:static}article{padding:18px}#jd{max-height:52vh;overflow:auto}#choices{display:grid;grid-template-columns:1fr 1fr;gap:4px}}
+</style>
+<header><b>Infra Scout　<small>开发者 / 人工标注</small></b>
+<div class="line"><a href="/dev.jsonl" download="dev.jsonl">导出开发集</a><a href="/golden.jsonl" download="golden.jsonl">导出测试集</a></div></header>
+<nav><select id="mode" aria-label="标注状态"><option value="todo">待标注</option><option value="done">已确认</option><option value="unsure">信息不足</option><option value="all">全部样本</option></select>
+<input id="query" type="search" placeholder="搜索公司或职位"><span id="stats"></span><progress id="progress"></progress></nav>
+<main><article><div class="line"><small id="company"></small><a id="source" target="_blank" rel="noreferrer">原始职位 ↗</a></div><h2 id="title">正在读取样本…</h2><div id="jd"></div></article>
+<aside><h3>这个岗位主要交付什么？</h3>
+<div id="choices"><button data-v="strong_fit">高匹配 · Strong Fit</button><button data-v="adjacent">相关 · Adjacent</button><button data-v="excluded">排除 · Excluded</button><button data-v="unsure">信息不足 · 暂不入集</button></div>
+<select id="reason" aria-label="判断依据"><option value="">判断依据（可选）</option><option>直接建设</option><option>通用平台</option><option>混合职责</option><option>客户交付</option><option>运维为主</option><option>信息不足</option><option>其他</option></select>
+<textarea id="note" maxlength="2000" rows="3" placeholder="关键职责或原文证据（可选）"></textarea>
+<button id="save">保存并继续</button><div id="status" role="status"></div>
+<div class="line"><button id="prev">上一条</button><button id="next">跳过</button><button id="clear">撤销标注</button></div>
+<details><summary>标注标准与数据用途</summary>
+<p>只看岗位或所带团队的核心职责，忽略公司名气与职级。</p>
+<p>高匹配直接开发训练、推理、GPU 或 ML 平台。相关包括通用部署平台、智能体运行环境和工程研究混合岗。主要做运维、客户交付、纯研究、安全与产品功能的岗位排除。缺少证据时选信息不足。</p>
+<p>标签保存在本机。按正文固定划分约 80% 开发集和 20% 留出测试集，后者不参与提示词调优和训练。未标注和信息不足的记录不导出。</p></details></aside></main>
+<script>
+const $=id=>document.getElementById(id),buttons=[...document.querySelectorAll("[data-v]")];
+let rows=[],labels={},queue=[],pos=0,choice="",busy=false;
+function choose(v){
+ choice=v;
+ for(const b of buttons){b.classList.toggle("active",b.dataset.v===v);b.setAttribute("aria-pressed",b.dataset.v===v)}
+ $("save").disabled=!choice||!queue.length||busy;
+}
+function show(){
+ const confirmed=Object.values(labels).filter(l=>l.label!=="unsure").length;
+ $("stats").textContent="已确认 "+confirmed+" / "+rows.length+"　当前队列 "+queue.length;
+ $("progress").max=rows.length||1;$("progress").value=confirmed;
+ const row=queue[pos],d=labels[row?.id];
+ $("company").textContent=row?.company||"";$("title").textContent=row?.title||"当前队列没有样本";
+ $("source").hidden=!row?.url?.startsWith("https://");$("source").href=$("source").hidden?"#":row.url;
+ $("jd").textContent=row?.jd||"";$("jd").scrollTop=0;
+ $("note").value=d?.note||"";$("reason").value=d?.reason||"";choose(d?.label||"");
+ $("prev").disabled=pos===0;$("next").disabled=queue.length<2;$("clear").disabled=!d;
+ buttons.forEach(b=>b.disabled=!row);
+}
+function filter(reset=true){
+ const q=$("query").value.trim().toLowerCase(),mode=$("mode").value;
+ queue=rows.filter(r=>{
+  const v=labels[r.id]?.label;
+  return (r.company+" "+r.title).toLowerCase().includes(q)&&(mode==="all"||(mode==="todo"&&!v)||(mode==="done"&&v&&v!=="unsure")||v===mode);
+ });
+ pos=reset||pos>=queue.length?0:pos;show();
+}
+async function submit(label){
+ const row=queue[pos];if(!row||busy)return;
+ const d={id:row.id,label,reason:$("reason").value,note:$("note").value};
+ busy=true;$("save").disabled=true;$("status").textContent="保存中…";
+ try{
+  const res=await fetch("/label",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(d)});
+  if(!res.ok)throw Error();
+  if(label)labels[row.id]=d;else delete labels[row.id];
+  if(queue[pos]===row&&($("mode").value==="all"||($("mode").value==="done"&&label&&label!=="unsure")))pos++;
+  $("status").textContent=label?"已保存到本机，可在对应队列修改。":"已撤销";
+  filter(false);scrollTo(0,0);
+ }catch{$("status").textContent="保存失败，当前标注尚未写入。"}finally{busy=false;choose(choice)}
+}
+buttons.forEach(b=>b.onclick=()=>choose(b.dataset.v));
+$("mode").onchange=$("query").oninput=()=>filter();
+$("prev").onclick=()=>{pos--;show();scrollTo(0,0)};
+$("next").onclick=()=>{pos=(pos+1)%queue.length;show();scrollTo(0,0)};
+$("save").onclick=()=>submit(choice);$("clear").onclick=()=>submit("");
+fetch("/queue").then(r=>r.json()).then(data=>{rows=data.rows;labels=data.labels;filter()}).catch(()=>$("title").textContent="读取失败，请检查本地服务。");
+</script></html>
