@@ -113,3 +113,5 @@ Freehire 实测中，加 vLLM 后总数从 8,490 降至 246。要确认漏掉了
 - [ ] 连续七天日更验收
 
 连续运行阶段以 [运行记录](https://github.com/incandescentxxc/ai-infra-job-search/blob/dashboard-data/RUNS.md) 和 [Actions 历史](https://github.com/incandescentxxc/ai-infra-job-search/actions/workflows/dashboard.yml) 为依据，分别检查运行成功和实际覆盖。首次云端测试暴露出聚合来源限流，加入串行请求及重试。
+
+2026-12-23 UTC 已完成两轮手动刷新验证。后续优先补齐新岗位云端分类、Cursor 和 xAI 数据来源，并完成连续七天验收。
