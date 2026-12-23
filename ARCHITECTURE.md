@@ -29,3 +29,9 @@ Python 3.11+ 和 curl，无第三方 Python 依赖。入口为 `python3 tools/da
 ## 浏览器
 
 dashboard/ 是无构建依赖的静态站点。将目录内容与 feed.json 一起复制到独立目录，通过 HTTP 提供，切勿把仓库根目录当静态站点。页面优先读 dashboard-data 分支，失败时回退到随部署打包的快照并提醒。页面重新打开或刷新时读取最新数据。职位按公司、标题及正文指纹合并，同一组如果状态或结论不同则分开展示。评级卡片统计当前筛选范围。职级和方向根据标题推断，未勾选时包含未知。反馈仅写入当前浏览器 localStorage。
+
+## 生产环境
+
+- 静态前端由私有 Sites 部署。公开 GitHub 仓库的独立 dashboard-data 分支仅持久化公开招聘摘要 feed.json 与脱敏分类缓存 labels.json。修改前端后需重新发布站点。日常数据更新无需重新部署。
+- [Dashboard refresh](https://github.com/incandescentxxc/ai-infra-job-search/actions/workflows/dashboard.yml) 每天 12:17 UTC 触发，也可在 main 手动运行。并发限制为一次，45 分钟超时。写入前检查来源、ID 和申请链接。任务中断时沿用上次成功的数据。单个来源失败会显示未确认。
+- 仓库 Secrets 中配置 TYPESAFE_API_KEY 和 OPENAI_API_KEY 时，每轮分别最多新增 500 个 Jev 和 150 个 Luna 分类请求，网络重试另计。未配置的服务只读旧缓存，新岗位待精筛，复核不足显示待确认。以 Actions 每次运行摘要追踪覆盖、缓存增量和积压，费用以服务商账单为准。

@@ -1,0 +1,53 @@
+name: Dashboard refresh
+on:
+  schedule:
+    - cron: '17 12 * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: dashboard-refresh
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  refresh:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: dashboard-data
+          path: published
+      - name: Restore prior summaries
+        run: |
+          mkdir -p scrape_state/phase2/daily
+          cp published/{feed,labels}.json scrape_state/phase2/daily/
+          python3 tools/model_cache.py --restore
+          python3 -m unittest discover
+      - name: Refresh sources and classify within limits
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          TYPESAFE_API_KEY: ${{ secrets.TYPESAFE_API_KEY }}
+        run: |
+          limits=()
+          if [[ -n "$TYPESAFE_API_KEY" ]]; then limits+=(--jev 500); fi
+          if [[ -n "$OPENAI_API_KEY" ]]; then limits+=(--luna 150); fi
+          python3 tools/daily.py --fetch "${limits[@]}"
+      - name: Validate and publish summaries
+        run: |
+          python3 tools/feed.py
+          python3 tools/model_cache.py
+          python3 tools/health.py | tee -a "$GITHUB_STEP_SUMMARY"
+          cp scrape_state/phase2/daily/{feed,labels}.json published/
+          cd published
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- feed.json labels.json
+          git commit -m "Refresh job summaries for $(date -u +%F)"
+          git push origin HEAD:dashboard-data
