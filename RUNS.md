@@ -8,3 +8,4 @@
 | [2026-12-23T04:29](https://github.com/incandescentxxc/ai-infra-job-search/actions/runs/51246731821) | workflow_dispatch | 1341 | anysphere | 0 | 0 | 0 | 0 | 0.000000 | — | — | — | — |
 | [2026-12-23T04:35](https://github.com/incandescentxxc/ai-infra-job-search/actions/runs/51247809168) | workflow_dispatch | 1341 | anysphere | 0 | 1 | 0 | 0 | 0.000000 | 3005 | 717 | 否 | 否 |
 | [2026-12-23T06:29](https://github.com/incandescentxxc/ai-infra-job-search/actions/runs/51265759478) | workflow_dispatch | 1340 | anysphere | 0 | 0 | 4 | 0 | 0.000308 | 3005 | 716 | 是 | 是 |
+| [2026-12-23T06:40](https://github.com/incandescentxxc/ai-infra-job-search/actions/runs/51267528065) | workflow_dispatch | 1348 | anysphere | 0 | 40 | 9 | 0 | 0.000754 | 3009 | 716 | 是 | 是 |
