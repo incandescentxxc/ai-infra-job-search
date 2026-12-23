@@ -109,7 +109,8 @@ def export():
         old = [j for j in previous.get("jobs", []) if j["company"] == slug]
         path = STATE / (slug + ".json")
         info = dict(slug=slug, name=company["name"], category=company["category"],
-                    careers=safe_url(company.get("careers")), source=None, fetched=None)
+                    careers=safe_url(company.get("careers")), source=None, fetched=None,
+                    board=company.get("ashby") or company.get("greenhouse"))
         if slug in failed or not path.exists():
             companies.append(dict(previous_companies.get(slug, info), health="failed"))
             jobs.extend(reconcile(old, [], None, False, set()))
@@ -150,8 +151,9 @@ def export():
     discovery = DAILY / "discovery.json"
     found = json.loads(discovery.read_text()) if discovery.exists() else {}
     available = [c for c in catalog() if (STATE / (c["slug"] + ".json")).exists()]
-    eligible = sum(len(group) for group in jev.cohorts(available).values())
-    feed = dict(pending=max(0, eligible - len(predictions)), updated=datetime.now(timezone.utc).isoformat(), companies=companies, jobs=jobs,
+    pending = sum((name, row["id"]) not in predictions for group in jev.cohorts(available).values()
+                  for name, row, _ in group)
+    feed = dict(pending=pending, updated=datetime.now(timezone.utc).isoformat(), companies=companies, jobs=jobs,
                 discoveryErrors=found.get("errors", []), discovered=len(found.get("candidates", [])))
     temp = OUTPUT.with_suffix(".tmp")
     temp.write_text(json.dumps(feed, ensure_ascii=False, separators=(",", ":")))

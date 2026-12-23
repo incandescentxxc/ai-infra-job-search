@@ -5,6 +5,7 @@ import fcntl
 import json
 from urllib.parse import urlencode
 
+import enrollment
 import jev_experiment as jev
 import luna_review as luna
 from phase2 import CATALOG, ROOT, STATE, build, fetch, request
@@ -43,7 +44,7 @@ def catalog():
         companies.append(company)
     if len({c["slug"] for c in companies}) != len(companies):
         raise ValueError("Duplicate company slug")
-    return companies
+    return companies + enrollment.tracked(companies)
 
 
 def discover(companies):
@@ -89,23 +90,35 @@ def collect(company):
 
 def prepare(refresh, limit, reviews):
     companies = catalog()
+    trials = []
     if refresh:
         discovery = discover(companies)
         (DAILY / "discovery.json").write_text(json.dumps(discovery))
         with ThreadPoolExecutor(3) as pool:
             results = list(pool.map(collect, companies))
+        trials = enrollment.probe(companies, discovery, collect)
         failed = [c["slug"] for c, ok in zip(companies, results) if not ok]
         (DAILY / "failed.json").write_text(json.dumps(failed))
     available = [c for c in companies if (STATE / (c["slug"] + ".json")).exists()]
     if not available:
         raise SystemExit("No snapshots. Run with --fetch.")
-    build(available)
+    build(available + trials)
     groups = jev.cohorts(available)
+    if trials:
+        candidates = jev.cohorts(trials)
+        for c in trials:
+            batch = [r for group in candidates.values() for r in group
+                     if r[0] == c["name"] and (jev.AI_TITLE.search(r[1]["title"])
+                     or jev.AI_DESCRIPTION.search(json.loads(r[2])["state"]["description"]))]
+            groups["priority"].extend(batch[:12])
     predictions = DAILY / "predictions.json"
     predictions.write_text("[]")
     jev.run(groups, limit, DAILY)
     (DAILY / "comparison.json").write_text("[]")
     luna.run(reviews, luna.sample(groups, predictions, controls=0), DAILY)
+    if trials:
+        from feed import indexed, record
+        enrollment.promote(trials, indexed("predictions.json"), indexed("comparison.json"), record)
 
 
 if __name__ == "__main__":
