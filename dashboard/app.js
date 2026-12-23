@@ -10,12 +10,12 @@ const link = (url,title) => /^https:\/\//i.test(url) ? '<a target="_blank" rel="
 const day = 86400000;
 const recent = (t,n) => Date.now()-Date.parse(t)<n*day && Date.parse(t)<=Date.now();
 const url = "https://raw.githubusercontent.com/incandescentxxc/ai-infra-job-search/dashboard-data/feed.json";
-let data, companies, jobs, visible, tab="all", fit="all", page=0;
+let data, companies, jobs, visible, tab="all", page=0;
 const companyView=()=>tab==="companies";
 const options = (id,values) => '<select aria-label="'+esc(values[0][1])+'" id="'+id+'">'+values.map(([k,v])=>'<option value="'+esc(k)+'">'+esc(v)+'</option>').join("")+'</select>';
 const multiple = (key,title,values)=>'<details><summary data-name="'+title+'">'+title+'</summary><div class="pop">'+values.map(v=>'<label><input type="checkbox" name="'+key+'" value="'+esc(v)+'">'+esc(label(v))+'</label>').join("")+'</div></details>';
 function setup(next="all",company=""){
-    tab=next; fit="all";
+    tab=next;
     document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("active",b.dataset.tab===tab));
     $("#heading").textContent=companyView()?"追踪公司":tab==="today"?"今日新增":"职位看板";
     $("#summary").textContent=companyView()?"本轮发现 "+data.discovered+" 家候选公司，尚未核验":tab==="today"?"过去 24 小时首次发现 · 仅开放岗位":data.companies.length+" 家公司 · 美国岗位 · 全职级";
@@ -51,9 +51,15 @@ function group(rows){
 function render(){
     page=0;
     const q=$("#query").value.trim().toLowerCase();
+    const include=$("#expand").checked;
+    const totals=new Map();
+    for(const j of jobs) if(showFit(j,include)) totals.set(j.company,(totals.get(j.company)||0)+1);
+    for(const c of data.companies)c.total=totals.get(c.slug)||0;
     if(companyView()){
+        $("#strong-count").textContent=jobs.filter(j=>j.fit==="strong_fit").length;
+        $("#extra").textContent="+"+jobs.filter(j=>j.fit==="adjacent").length;
         visible=data.companies.filter(c=>(c.name+" "+c.source).toLowerCase().includes(q)).sort((a,b)=>b.total-a.total);
-        $("#cards").innerHTML="";
+
         return draw();
     }
     const selected=k=>Array.from(document.querySelectorAll('input[name="'+k+'"]:checked'),e=>e.value);
@@ -69,10 +75,10 @@ function render(){
         (!levels.length||levels.includes(j.tier))&&(!places.length||j.cities.some(c=>places.includes(c)))&&
         (!$("#age").value||recent(j.published,+$("#age").value))&&
         [companies[j.company].name,j.location,j.title,...j.departments].join(" ").toLowerCase().includes(q)));
-    $("#cards").innerHTML=["all","strong_fit","adjacent","needs_review"].map((k,i)=>
-        '<button class="card '+(fit===k?"active":"")+'" data-fit="'+k+'"><i class="'+k+'">'+["≡","✦","◎","?"][i]+'</i>'+label(k)+'<b>'+filtered.filter(j=>k==="all"||j.fit===k).length.toLocaleString("en-US")+'</b></button>').join("");
+    $("#strong-count").textContent=filtered.filter(j=>j.fit==="strong_fit").length;
+    $("#extra").textContent="+"+filtered.filter(j=>j.fit==="adjacent").length;
     const key=$("#sort").value;
-    visible=filtered.filter(j=>fit==="all"||j.fit===fit).sort((a,b)=>key==="company"?companies[a.company].name.localeCompare(companies[b.company].name):(Date.parse(b[key])||0)-(Date.parse(a[key])||0));
+    visible=filtered.filter(j=>showFit(j,include)).sort((a,b)=>key==="company"?companies[a.company].name.localeCompare(companies[b.company].name):(Date.parse(b[key])||0)-(Date.parse(a[key])||0));
     draw();
 }
 function org(c,title,info){
@@ -147,13 +153,14 @@ async function detail(j){
 }
 function start(feed,fallback){
     data=feed;
+    data.jobs=data.jobs.filter(j=>showFit(j,true));
     companies=Object.fromEntries(data.companies.map(c=>[c.slug,{...c,total:0}]));
     for(const j of data.jobs){
         j.tier=jobTier(j);
         j.cities=cities(j.location);
     }
     jobs=group(data.jobs.filter(j=>j.status==="open"));
-    for(const j of jobs)companies[j.company].total++;
+
     data.companies=Object.values(companies);
     $("#sync").textContent=(fallback?"离线快照 ":"更新于 ")+new Date(data.updated).toLocaleString("zh-CN",{month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit"});
     const gaps=data.companies.filter(c=>["failed","unverified"].includes(c.health));
@@ -162,6 +169,7 @@ function start(feed,fallback){
     $("#sync").classList.toggle("warning",!!warnings.length);
     $("#health").innerHTML="<summary>"+warnings.join(" · ")+"</summary>"+esc(gaps.map(c=>c.name).join("、"))+"　仅展示已确认开放的职位。";
     setup();
+    $("#expand").onchange=render;
     $("#query").oninput=render;
     $("#filters").onchange=$("#sort").onchange=render;
     document.onclick=e=>{
@@ -169,9 +177,9 @@ function start(feed,fallback){
         const btn=e.target.closest("button"); if(!btn)return;
         const d=btn.dataset;
         if(d.tab)setup(d.tab);
-        if(btn.id==="reset")setup(tab);
+        if(btn.id==="reset"){$("#expand").checked=false;setup(tab)}
         if(btn.id==="clear")setup();
-        if(d.fit){fit=d.fit;render()}
+
         if(d.page){page+=Number(d.page);draw();$("section").scrollIntoView()}
         if(d.index!==undefined){
             const item=visible[d.index];
