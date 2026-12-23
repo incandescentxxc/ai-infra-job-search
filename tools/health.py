@@ -3,7 +3,9 @@ from collections import Counter
 from pathlib import Path
 import json
 
-from daily import DAILY, catalog
+import os
+
+from daily import DAILY, catalog, luna
 from model_cache import FILE
 
 feed = json.loads((DAILY / "feed.json").read_text())
@@ -26,3 +28,30 @@ old = json.loads(Path("published/labels.json").read_text())
 new = json.loads(FILE.read_text())
 for model in new:
     print("\n", model, "cached:", len(old[model]), "new:", len(new[model].keys() - old[model].keys()))
+
+# Price snapshot and limitations are documented in MODEL_COST.md.
+added = {m: new[m].keys() - old[m].keys() for m in new}
+jev_tokens = sum(new["jev"][k]["usage"]["input_tokens"] for k in added["jev"])
+cost = jev_tokens * 0.042 / 1e6
+for key in added["luna"]:
+    usage = json.loads((luna.OUTPUT / (key + ".json")).read_text())["usage"]
+    cost += (usage["input_tokens"] * 0.10 + usage["output_tokens"] * 0.50) / 1e6
+print(f"\nEstimated new API cost: USD {cost:.6f}")
+history = Path("published/RUNS.md")
+if not history.exists():
+    history.write_text("""# Dashboard 更新记录
+
+按 UTC 记录成功发布的批次。手动执行不计入连续七天定时运行。失败批次见 Actions。费用基于 MODEL_COST.md 的标准价和成功请求用量估算，不含重试。新增调用按唯一请求计数。
+
+| 时间 | 触发 | 开放记录 | 异常或空来源 | 发现查询失败数 | 待精筛 | Jev 新增 | Luna 新增 | 估算美元 |
+|---|---|---:|---|---:|---:|---:|---:|---:|
+""")
+run_id = os.environ.get("GITHUB_RUN_ID", "")
+url = "https://github.com/incandescentxxc/ai-infra-job-search/actions/runs/" + run_id
+trigger = os.environ.get("GITHUB_EVENT_NAME", "local")
+issues = ", ".join(c["slug"] for c in companies if c["health"] in ("failed", "unverified"))
+count = sum(j["status"] == "open" for j in jobs)
+with history.open("a") as out:
+    out.write(f"| [{feed['updated'][:16]}]({url}) | {trigger} | {count} | {issues or '—'} | "
+              f"{len(feed['discoveryErrors'])} | {feed['pending']} | {len(added['jev'])} | "
+              f"{len(added['luna'])} | {cost:.6f} |\n")
