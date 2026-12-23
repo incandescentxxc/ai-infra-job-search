@@ -14,7 +14,14 @@
 <main class="wrap">
 <div class="intro"><div><small>UNITED STATES　/　AI INFRA</small><h1 id="heading">职位看板</h1></div><span id="summary"></span></div>
 <details id="health" hidden></details>
-<div id="cards"></div>
+<div class="scope">
+<div class="choice"><b>高匹配</b><span id="strong-count"></span><label><input type="checkbox" role="switch" id="expand"><i></i>也显示相关职位 <span id="extra"></span></label></div>
+<details id="rules"><summary>这些职位是怎么筛选的？</summary>
+<div><p>我们从美国开放职位中，先按部门和标题筛选工程岗位，再结合技术关键词补充大公司的候选岗位。我们阅读职位描述，判断这个人或他带领的团队主要负责什么。职级不影响匹配度。</p>
+<p><b>高匹配 · Strong Fit</b>　直接开发或带队建设模型推理、模型服务、训练基础设施、GPU 调度、机器学习平台、CUDA 算子、高性能计算或 GPU 网络。</p>
+<p><b>相关职位 · Adjacent</b>　主要建设通用云或部署平台、智能体沙箱与编排系统，或同时承担较多基础设施开发和研究工作。</p>
+<p><b>哪些不会展示？</b>　以日常运维、客户部署、安全、产品功能、内部效率助手或纯研究为主的岗位会被排除。描述不足或复核有分歧时暂不展示。匹配度仅反映工作内容，申请条件请看原文。</p></div>
+</details></div>
 <section>
 <div class="tools">
 <label class="search"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><input id="query" placeholder="搜索职位、公司或地点" type="search" aria-label="搜索"></label>

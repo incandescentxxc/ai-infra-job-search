@@ -13,3 +13,12 @@ test("normalize multiple offices and US region prefixes",()=>{
     assert.deepEqual([...cities("Seattle, WA / New York City, NY; New York; Toronto, CAN")],["Seattle","New York"]);
     assert.deepEqual([...cities("US, CA, Santa Clara; Remote; United States, Washington, Redmond")],["Santa Clara","Redmond"]);
 });
+
+test("public scope is strong by default and never includes review or closed roles",()=>{
+    const show=vm.runInNewContext(fs.readFileSync("dashboard/roles.js","utf8")+"\nshowFit");
+    const fits=["strong_fit","adjacent","excluded","needs_review"];
+    for(const expanded of [true,false]){
+        assert.deepEqual(fits.filter(fit=>show({fit,status:"open"},expanded)),fits.slice(0,expanded?2:1));
+        assert.equal(show({fit:"strong_fit",status:"closed"},expanded),false);
+    }
+});

@@ -37,3 +37,7 @@ function cities(location) {
     }
     return [...found];
 }
+
+function showFit(job, includeAdjacent) {
+    return job.status==="open" && (job.fit==="strong_fit" || (includeAdjacent && job.fit==="adjacent"));
+}
