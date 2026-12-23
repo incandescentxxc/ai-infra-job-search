@@ -21,6 +21,9 @@ if len(jobs) != len({j["id"] for j in jobs}):
 if any(not j["url"].startswith("https://") for j in jobs):
     raise SystemExit("Invalid application link")
 print("##", feed["updated"])
+prior = json.loads(Path("published/feed.json").read_text())
+new_companies = {c["slug"] for c in companies} - {c["slug"] for c in prior["companies"]}
+print("New companies:", ", ".join(sorted(new_companies)) or "none")
 print("Open records:", dict(Counter(j["fit"] for j in jobs if j["status"] == "open")))
 print("\nSources:", dict(Counter(c["health"] for c in companies)))
 print("\nCheck:", ", ".join(c["slug"] for c in companies if c["health"] in ("failed", "unverified")) or "none")

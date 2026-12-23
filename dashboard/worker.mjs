@@ -1,8 +1,18 @@
 // The build appends assets and the verified board identifiers to this module.
 async function original(id) {
     const [slug,source,key,...rest]=id.split("/");
-    if(rest.length || !key || !/^[\w-]+$/.test(key) || !Object.hasOwn(boards,slug)) return null;
-    const board=boards[slug][source];
+    if(rest.length || !key || !/^[\w-]+$/.test(key) || !/^[\w-]+$/.test(slug)) return null;
+    let board=boards[slug]?.[source];
+    if(!Object.hasOwn(boards,slug)){
+        const res=await fetch("https://raw.githubusercontent.com/incandescentxxc/ai-infra-job-search/dashboard-data/feed.json",
+            {cf:{cacheTtl:120,cacheEverything:true}});
+        if(!res.ok)return null;
+        const feed=await res.json();
+        const company=feed.companies.find(c=>c.slug===slug && c.source===source);
+        if(!company || !feed.jobs.some(j=>j.id===id && j.status==="open"))return null;
+        board=company.board;
+        if(!board || !/^[\w-]+$/.test(board))return null;
+    }
     let url;
     if(source==="freehire") url="https://freehire.me/api/v1/jobs/"+key;
     else if(source==="greenhouse" && board && /^\d+$/.test(key))

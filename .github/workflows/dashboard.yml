@@ -28,6 +28,7 @@ jobs:
         run: |
           mkdir -p scrape_state/phase2/daily
           cp published/{feed,labels}.json scrape_state/phase2/daily/
+          if [[ -f published/registry.json ]]; then cp published/registry.json scrape_state/phase2/daily/; fi
           python3 tools/model_cache.py --restore
           python3 -m unittest discover
       - name: Refresh sources and classify within limits
@@ -50,10 +51,10 @@ jobs:
           python3 tools/feed.py
           python3 tools/model_cache.py
           python3 tools/health.py | tee -a "$GITHUB_STEP_SUMMARY"
-          cp scrape_state/phase2/daily/{feed,labels}.json published/
+          cp scrape_state/phase2/daily/{feed,labels,registry}.json published/
           cd published
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add -- feed.json labels.json RUNS.md WEEK.md
+          git add -- feed.json labels.json registry.json RUNS.md WEEK.md
           git commit -m "Refresh job summaries for $(date -u +%F)"
           git push origin HEAD:dashboard-data
