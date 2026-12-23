@@ -10,8 +10,7 @@ const link = (url,title) => /^https:\/\//i.test(url) ? '<a target="_blank" rel="
 const day = 86400000;
 const recent = (t,n) => Date.now()-Date.parse(t)<n*day && Date.parse(t)<=Date.now();
 const url = "https://raw.githubusercontent.com/incandescentxxc/ai-infra-job-search/dashboard-data/feed.json";
-let data, companies, jobs, visible, tab="all", fit="all", page=0, feedback={};
-try { feedback=JSON.parse(localStorage.getItem("infra-scout")) || {}; } catch {}
+let data, companies, jobs, visible, tab="all", fit="all", page=0;
 const companyView=()=>tab==="companies";
 const options = (id,values) => '<select aria-label="'+esc(values[0][1])+'" id="'+id+'">'+values.map(([k,v])=>'<option value="'+esc(k)+'">'+esc(v)+'</option>').join("")+'</select>';
 const multiple = (key,title,values)=>'<details><summary data-name="'+title+'">'+title+'</summary><div class="pop">'+values.map(v=>'<label><input type="checkbox" name="'+key+'" value="'+esc(v)+'">'+esc(label(v))+'</label>').join("")+'</div></details>';
@@ -24,12 +23,19 @@ function setup(next="all",company=""){
     $("#query").placeholder=companyView()?"搜索公司或来源":"搜索职位、公司或地点";
     $("#sort").hidden=companyView();
     $("#filters").innerHTML=companyView()?"":options("company",[["","所有公司"],...Object.values(companies).sort((a,b)=>a.name.localeCompare(b.name)).map(c=>[c.slug,c.name])])+
-        multiple("level","职级",["Intern","Entry","Mid","Senior","Staff","Senior Staff","Principal","Director","VP","Other","Unknown"])+
-        multiple("track","方向",["IC","Management","Unknown"])+
-        options("mode",[["","办公方式"],...["remote","hybrid","onsite","unknown"].map(k=>[k,label(k)])])+
-        options("age",[["","发布时间"],["1","24 小时内"],["7","近 7 天"],["30","近 30 天"]])+
-        (tab==="today"?"":options("status",[["open","开放"],["unverified","未确认"],["closed","已关闭"],["","所有状态"]]))+
-        options("rating",[["","所有反馈"],["yes","感兴趣"],["no","不相关"]]);
+        multiple("level","职级",tiers)+
+        multiple("city","城市",[...new Set(jobs.flatMap(j=>j.links.flatMap(l=>l.cities)))].sort())+
+        options("age",[["","发布时间"],["1","24 小时内"],["7","近 7 天"],["30","近 30 天"]]);
+    if(!companyView()){
+        const pop=$('input[name="city"]')?.closest(".pop");
+        if(pop){
+            pop.insertAdjacentHTML("afterbegin",'<input class="city-search" type="search" placeholder="搜索城市" aria-label="搜索城市">');
+            pop.firstChild.oninput=e=>{
+                const term=e.target.value.trim().toLowerCase();
+                for(const row of pop.querySelectorAll("label"))row.hidden=!row.textContent.toLowerCase().includes(term);
+            };
+        }
+    }
     if(company) $("#company").value=company;
     render();
 }
@@ -51,16 +57,16 @@ function render(){
         return draw();
     }
     const selected=k=>Array.from(document.querySelectorAll('input[name="'+k+'"]:checked'),e=>e.value);
-    const levels=selected("level"), tracks=selected("track");
+    const levels=selected("level"), places=selected("city");
     document.querySelectorAll("#filters summary").forEach((s,i)=>{
-        const n=[levels,tracks][i].length;
+        const n=[levels,places][i].length;
         s.textContent=s.dataset.name+(n?" · "+n:"");
     });
     const matches=(id,v)=>!$(id)?.value || $(id).value===v;
     const filtered=group(data.jobs.filter(j=>
-        (tab!=="today" || (recent(j.firstSeen,1)&&j.status==="open")) &&
-        matches("#company",j.company)&&matches("#status",j.status)&&matches("#mode",j.mode)&&matches("#rating",feedback[j.id])&&
-        (!levels.length||levels.includes(j.level))&&(!tracks.length||tracks.includes(j.track))&&
+        j.status==="open" && (tab!=="today" || recent(j.firstSeen,1)) &&
+        matches("#company",j.company) &&
+        (!levels.length||levels.includes(j.tier))&&(!places.length||j.cities.some(c=>places.includes(c)))&&
         (!$("#age").value||recent(j.published,+$("#age").value))&&
         [companies[j.company].name,j.location,j.title,...j.departments].join(" ").toLowerCase().includes(q)));
     $("#cards").innerHTML=["all","strong_fit","adjacent","needs_review"].map((k,i)=>
@@ -75,10 +81,10 @@ function org(c,title,info){
 }
 const pill=k=>'<span class="pill '+esc(k)+'">'+esc(label(k))+'</span>';
 function jobRow(j){
-    const c=companies[j.company], saved=feedback[j.id];
-    return org(c,j.title,c.name+(saved==="yes"?" · ★ 感兴趣":saved?" · 不相关":"")+(j.status==="open"?"":" · "+label(j.status)))+
-        '<span class="place">'+esc(j.location)+(j.links.length>1?" 等 "+j.links.length+" 条":"")+'<span class="sub">'+label(j.mode)+'</span></span>'+
-        '<span class="level">'+label(j.level)+'<span class="sub">'+label(j.track)+'</span></span>'+pill(j.fit)+
+    const locations=[...new Set(j.links.flatMap(l=>l.cities))];
+    return org(companies[j.company],j.title,companies[j.company].name)+
+        '<span class="place">'+esc(locations.join(" · ")||j.location)+'</span>'+
+        '<span class="level">'+esc(j.tier)+'</span>'+pill(j.fit)+
         '<span class="date">'+date(j.published)+'</span>';
 }
 function companyRow(c){
@@ -87,32 +93,65 @@ function companyRow(c){
 function draw(){
     const size=25, start=page*size;
     $("#count").textContent=visible.length+(companyView()?" 家公司":" 个职位");
-    const heads=companyView()?["公司","来源","开放职位","覆盖情况","最近同步"]:["职位 / 公司","地点","职级 / 方向","匹配度","发布日期"];
+    const heads=companyView()?["公司","来源","开放职位","覆盖情况","最近同步"]:["职位 / 公司","地点","职级","匹配度","发布日期"];
     $("#rows").innerHTML=visible.length?'<div class="row head">'+heads.map(h=>'<span>'+h+'</span>').join("")+'</div>'+
         visible.slice(start,start+size).map((v,i)=>'<button class="row" data-index="'+(start+i)+'">'+(companyView()?companyRow(v):jobRow(v))+'<span class="arrow">›</span></button>').join(""):
         '<div class="empty">没有符合条件的结果。<button id="clear">查看全部职位 →</button></div>';
     $("#pages").innerHTML=visible.length<=size?"":'<button data-page="-1" '+(page?"":"disabled")+'>上一页</button>'+(page+1)+' / '+Math.ceil(visible.length/size)+'<button data-page="1" '+(start+size>=visible.length?"disabled":"")+'>下一页</button>';
 }
-function detail(j){
-    const c=companies[j.company];
-    const why=j.reason|| (j.signals.length?"标题包含 "+j.signals.join("、"):"模型基于职位描述分类，未返回逐条理由。");
-    $("article").innerHTML='<small>'+esc(c.name)+'</small><h2>'+esc(j.title)+'</h2>'+pill(j.fit)+
-        '<p>'+esc([label(j.level),label(j.track),label(j.mode),label(j.status)].join(" · "))+'</p><h3>匹配依据</h3><p>'+esc(why)+'</p><p>Jev · '+label(j.jev)+'　Luna · '+(j.luna?label(j.luna):"未复核")+'</p><p>'+esc(j.flags.join(" · "))+'</p>'+
-        '<h3>职位记录</h3><p>'+esc(c.source)+' · '+esc(j.departments.join(" / "))+'</p><p>发布于 '+date(j.published)+'<br>首次发现 '+date(j.firstSeen)+'<br>最后确认 '+date(j.lastSeen)+'</p>'+
-        '<h3>我的反馈</h3>'+["yes","no"].map(k=>'<button class="'+(feedback[j.id]===k?"active":"")+'" data-rate="'+k+'">'+(k==="yes"?"★ 感兴趣":"不相关")+'</button>').join("")+'<p class="sub" id="saved">仅保存在当前浏览器，再点一次取消。</p><h3>原始职位</h3>'+j.links.map(l=>link(l.url,l.location)).join("");
-    $("article").onclick=e=>{
-        const k=e.target.dataset.rate;
-        if(!k)return;
-        const remove=feedback[j.id]===k;
-        for(const l of j.links) if(remove) delete feedback[l.id]; else feedback[l.id]=k;
-        detail(j);render();
-        try{localStorage.setItem("infra-scout",JSON.stringify(feedback))}catch{$("#saved").textContent="当前浏览器无法保存反馈，请勿刷新。"}
-    };
-    if(!$("dialog").open) $("dialog").showModal();
+// Rebuild the description with inert text and a small set of formatting tags.
+function description(body, value){
+    if(value.plain){
+        body.classList.add("plain");
+        body.textContent=value.text.trim().replace(/\n{3,}/g,"\n\n");
+        return;
+    }
+    const template=document.createElement("template");
+    template.innerHTML=value.text;
+    if(value.encoded) template.innerHTML=template.content.textContent;
+    const allowed=new Set("P BR UL OL LI B STRONG EM I H1 H2 H3 H4 DIV BLOCKQUOTE PRE".split(" "));
+    function append(parent,node){
+        if(node.nodeType===3) return parent.append(node.textContent);
+        if(["SCRIPT","STYLE","NOSCRIPT","IFRAME","OBJECT","SVG"].includes(node.nodeName)) return;
+        const target=allowed.has(node.nodeName)?document.createElement(node.nodeName):parent;
+        for(const child of node.childNodes)append(target,child);
+        if(target!==parent)parent.append(target);
+    }
+    body.replaceChildren();
+    append(body,template.content);
+    for(const p of body.querySelectorAll("p"))if(!p.textContent.trim())p.remove();
+    if(!body.textContent.trim())throw Error("Empty description");
+}
+const descriptions=new Map();
+async function detail(j){
+    const why=j.reason || (j.signals.length?"标题包含 "+j.signals.join("、"):"");
+    const locations=[...new Set(j.links.flatMap(l=>l.cities))].join(" · ")||j.location;
+    const dialog=$("dialog");
+    $("article").innerHTML='<small>'+esc(companies[j.company].name)+'</small><h2 id="job-title">'+esc(j.title)+'</h2>'+
+        '<div class="meta">'+esc(locations)+' · '+esc(j.tier)+'</div>'+
+        '<div class="times">发布于 '+date(j.published)+'　首次发现 '+date(j.firstSeen)+'</div>'+
+        '<div class="apply">'+j.links.map(l=>link(l.url,j.links.length===1?"查看原职位并申请":l.location)).join("")+'</div>'+
+        (why?'<details class="why"><summary>匹配依据</summary><p>'+esc(why)+'</p></details>':"")+
+        '<h3>职位描述</h3><div class="jd" aria-live="polite">正在读取原始职位描述…</div>';
+    const body=$(".jd");
+    dialog.setAttribute("aria-labelledby","job-title");
+    dialog.showModal();
+    dialog.scrollTop=0;
+    try{
+        const value=descriptions.get(j.id)||await read("/description?id="+encodeURIComponent(j.id));
+        description(body,value);
+        descriptions.set(j.id,value);
+    }catch{
+        body.textContent="目前无法加载职位描述。请通过上方链接查看原文。";
+    }
 }
 function start(feed,fallback){
     data=feed;
     companies=Object.fromEntries(data.companies.map(c=>[c.slug,{...c,total:0}]));
+    for(const j of data.jobs){
+        j.tier=jobTier(j);
+        j.cities=cities(j.location);
+    }
     jobs=group(data.jobs.filter(j=>j.status==="open"));
     for(const j of jobs)companies[j.company].total++;
     data.companies=Object.values(companies);
@@ -121,7 +160,7 @@ function start(feed,fallback){
     const warnings=[fallback&&"无法读取云端，已加载部署快照",!recent(data.updated,1.5)&&"数据超过 36 小时未更新",gaps.length&&gaps.length+" 家来源未确认",data.pending&&data.pending+" 条待精筛",data.discoveryErrors.length&&"部分公司发现查询失败"].filter(Boolean);
     $("#health").hidden=!warnings.length;
     $("#sync").classList.toggle("warning",!!warnings.length);
-    $("#health").innerHTML="<summary>"+warnings.join(" · ")+"</summary>"+esc(gaps.map(c=>c.name).join("、"))+"　未确认的职位可在状态筛选中查看。";
+    $("#health").innerHTML="<summary>"+warnings.join(" · ")+"</summary>"+esc(gaps.map(c=>c.name).join("、"))+"　仅展示已确认开放的职位。";
     setup();
     $("#query").oninput=render;
     $("#filters").onchange=$("#sort").onchange=render;
