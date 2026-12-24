@@ -5,7 +5,7 @@ const labels = {all:"全部职位",strong_fit:"高匹配",adjacent:"相关职位
     remote:"远程",onsite:"现场",hybrid:"混合",unknown:"未说明",Unknown:"未说明",Management:"管理",IC:"IC",
     ok:"招聘板正常",limited:"近 30 天",failed:"同步失败",unverified:"未确认",open:"开放",closed:"已关闭"};
 const label = x => labels[x] || x;
-const date = t => Date.parse(t) ? new Date(t).toLocaleDateString("zh-CN") : "未知";
+const date = t => Number.isFinite(Date.parse(t)) ? new Date(t).toLocaleDateString("zh-CN") : "未知";
 const link = (url,title) => /^https:\/\//i.test(url) ? '<a target="_blank" rel="noopener noreferrer" href="'+esc(url)+'">'+esc(title)+' ↗</a>' : "";
 const recent=withinDays;
 const readKey="ai-infra-scout.read.v1";
@@ -118,7 +118,7 @@ function bindFilters(){
     };
     $("#expand").onchange=e=>{state.include=e.target.checked;update()};
     $("#sort").onchange=e=>{state.sort=e.target.value;update()};
-    window.onpopstate=restore;
+    window.onpopstate=readerHistory;
     restore();
     remember(false);
 }
@@ -200,8 +200,9 @@ function jobRow(j){
 function companyRow(c){
     return org(c,c.name,c.category)+'<span>'+esc(c.source||"—")+'</span><span>'+c.total+' 个职位</span>'+pill(c.health)+'<span class="date">'+date(c.fetched)+'</span>';
 }
+const pageSize=25;
 function draw(){
-    const size=25;
+    const size=pageSize;
     page=Math.min(page,Math.max(0,Math.ceil(visible.length/size)-1));
     const start=page*size;
     const daily=tab==="today";
@@ -242,27 +243,78 @@ function description(body, value){
     if(!body.textContent.trim())throw Error("Empty description");
 }
 const descriptions=new Map();
+const dialog=$("dialog");
+let current=-1, pendingJD;
+function viewJob(index,mode="replaceState"){
+    if(!visible[index]||companyView())return;
+    current=index;
+    const job=visible[index];
+    history[mode]({job:job.id},"");
+    $("#position").textContent=(index+1)+" / "+visible.length;
+    $("#prevJob").disabled=index===0;
+    $("#nextJob").disabled=index===visible.length-1;
+    const links=job.links.map(l=>link(l.url,job.links.length===1?"查看原职位并申请":l.location));
+    $("#apply").innerHTML=links.length===1?links[0]:
+        '<details><summary>选择申请地点 ('+links.length+')</summary><div>'+links.join("")+'</div></details>';
+    detail(job);
+}
+function readerHistory(){
+    if(history.state?.job){
+        const index=visible.findIndex(j=>j.id===history.state.job);
+        if(index!==-1)viewJob(index);
+        return;
+    }
+    if(!dialog.open){restore();return}
+    pendingJD?.abort();
+    dialog.close();
+    page=Math.floor(current/pageSize);
+    draw();
+    remember(false);
+    const row=$('[data-index="'+current+'"]');
+    current=-1;
+    requestAnimationFrame(()=>{
+        row?.focus({preventScroll:true});
+        row?.scrollIntoView({block:"nearest"});
+    });
+}
+function bindReader(){
+    $("#prevJob").onclick=()=>viewJob(current-1);
+    $("#nextJob").onclick=()=>viewJob(current+1);
+    $("#closeJob").onclick=()=>history.back();
+    dialog.oncancel=e=>{e.preventDefault();history.back()};
+    dialog.onkeydown=e=>{
+        if(e.target.closest('input,textarea,select,[contenteditable]')||e.altKey||e.metaKey||e.ctrlKey)return;
+        if(e.key==="ArrowLeft"||e.key==="ArrowRight"){
+            e.preventDefault();
+            viewJob(current+(e.key==="ArrowLeft"?-1:1));
+        }
+    };
+}
+
 async function detail(j){
+    pendingJD?.abort();
+    const request=pendingJD=new AbortController();
     markRead(j);
-    const why=j.reason || (j.signals.length?"标题包含 "+j.signals.join("、"):"");
+    const why=j.reason || (j.signals?.length?"标题包含 "+j.signals.join("、"):"");
     const locations=[...new Set(j.links.flatMap(l=>l.cities))].join(" · ")||j.location;
-    const dialog=$("dialog");
     $("article").innerHTML='<small>'+esc(companies[j.company].name)+'</small><h2 id="job-title">'+esc(j.title)+'</h2>'+
         '<div class="meta">'+esc(locations)+' · '+esc(j.tier)+'</div>'+
         '<div class="times">发布于 '+date(j.published)+'　首次发现 '+date(j.firstSeen)+'</div>'+
-        '<div class="apply">'+j.links.map(l=>link(l.url,j.links.length===1?"查看原职位并申请":l.location)).join("")+'</div>'+
         (why?'<details class="why"><summary>匹配依据</summary><p>'+esc(why)+'</p></details>':"")+
         '<h3>职位描述</h3><div class="jd" aria-live="polite">正在读取原始职位描述…</div>';
     const body=$(".jd");
-    dialog.setAttribute("aria-labelledby","job-title");
-    dialog.showModal();
+    if(!dialog.open)dialog.showModal();
     dialog.scrollTop=0;
     try{
-        const value=descriptions.get(j.id)||await read("/description?id="+encodeURIComponent(j.id));
+        const value=descriptions.get(j.signature)||await read("/description?id="+encodeURIComponent(j.id),request.signal);
+        if(request.signal.aborted)return;
         description(body,value);
-        descriptions.set(j.id,value);
+        descriptions.set(j.signature,value);
     }catch{
-        body.textContent="目前无法加载职位描述。请通过上方链接查看原文。";
+        if(request.signal.aborted)return;
+        body.classList.remove("plain");
+        body.innerHTML='目前无法加载职位描述，请通过上方申请入口查看原文。 <button>重试</button>';
+        body.querySelector("button").onclick=()=>detail(j);
     }
 }
 function start(feed,fallback){
@@ -284,7 +336,7 @@ function start(feed,fallback){
     $("#alert").textContent=urgent.join(" · ");
     $("#health").hidden=!warnings.length;
     $("#sync").classList.toggle("warning",!!warnings.length);
-    $("#health").innerHTML="<summary>"+"覆盖提醒</summary><div>"+warnings.join(" · ")+"　"+esc(gaps.map(c=>c.name).join("、"))+"　仅展示已确认开放的职位。</div>";
+    $("#health").innerHTML="<summary>覆盖提醒</summary><div>"+warnings.join(" · ")+"　"+esc(gaps.map(c=>c.name).join("、"))+"　仅展示已确认开放的职位。</div>";
     bindFilters();
     $("#publishedToday").onclick=()=>{
         if(state.age==="1"){
@@ -296,7 +348,7 @@ function start(feed,fallback){
         }
         update(true);
     };
-    $("dialog").onclose=draw;
+    bindReader();
     $("#refresh").onclick=()=>location.reload();
     let lastCheck=0;
     document.onvisibilitychange=async()=>{
@@ -327,12 +379,13 @@ function start(feed,fallback){
                 state.tab="all";
                 state.company=item.slug;
                 update(true);
-            }else detail(item);
+            }else viewJob(+d.index,"pushState");
         }
     };
 }
-async function read(path){
-    const res=await fetch(path,{cache:"no-store",signal:AbortSignal.timeout(9000)});
+async function read(path,signal){
+    const timeout=AbortSignal.timeout(9000);
+    const res=await fetch(path,{cache:"no-store",signal:signal?AbortSignal.any([signal,timeout]):timeout});
     if(!res.ok)throw Error("unavailable");
     return res.json();
 }

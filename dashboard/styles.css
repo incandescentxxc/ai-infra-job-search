@@ -225,3 +225,24 @@ select{appearance:none;padding-right:28px;background:white url("data:image/svg+x
  .single .row .date br:after{content:" "}
  .caption{gap:5px}
 }
+
+body:has(dialog[open]){overflow:hidden}
+dialog{width:min(640px,100%);padding:0;overscroll-behavior:contain}
+dialog::backdrop{background:#10193755}
+.reader{position:sticky;top:0;display:flex;align-items:center;gap:12px;background:white;z-index:1;padding:14px 20px;border-bottom:1px solid var(--line);font-size:14px}
+.reader button{min-height:38px;min-width:42px}
+#position{color:var(--dim);font-variant-numeric:tabular-nums}
+#closeJob{font-size:24px;border-radius:10px;background:#f3f5fb}
+#apply{margin-left:auto}
+#apply a,#apply summary{display:block;background:var(--mint);padding:9px 12px;border-radius:8px;text-align:center;color:white;text-decoration:none}
+#apply details div{position:absolute;right:12px;top:100%;padding:10px;max-height:55dvh;overflow:auto;background:white;width:min(330px,94%);box-shadow:0 10px 24px #11234c22}
+#apply details a{color:var(--mint);background:white;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+article{padding:24px 28px 46px;overflow-wrap:anywhere}
+.jd{font-size:16px;color:#283550}
+@media(max-width:540px){
+ dialog{border-radius:0}
+ article{padding:20px}
+ .reader{display:grid;grid-template-columns:auto 1fr auto auto;text-align:center;padding:8px 14px;gap:6px 14px}
+ #apply{margin:0;grid-row:2;grid-column:1/-1}
+ #closeJob{grid-column:4;grid-row:1}
+}
