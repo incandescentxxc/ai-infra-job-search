@@ -17,8 +17,7 @@ const multiple = (key,title,values)=>'<details><summary data-name="'+title+'">'+
 function setup(next="all",company=""){
     tab=next;
     document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("active",b.dataset.tab===tab));
-    $("#heading").textContent=companyView()?"追踪公司":tab==="today"?"今日新增":"职位看板";
-    $("#summary").textContent=companyView()?"本轮发现 "+data.discovered+" 家候选公司，尚未核验":tab==="today"?"过去 24 小时首次发现 · 仅开放岗位":"追踪 "+data.companies.length+" 家公司 · 美国岗位 · 全职级";
+    $("#summary").textContent="美国 AI 基础设施职位　·　追踪 "+data.companies.length+" 家公司";
     $("#query").value="";
     $("#query").placeholder=companyView()?"搜索公司或来源":"搜索职位、公司或地点";
     $("#sort").hidden=companyView();
@@ -55,6 +54,7 @@ function render(){
     page=0;
     const q=$("#query").value.trim().toLowerCase();
     const include=$("#expand").checked;
+    $("#todayCount").textContent=jobs.filter(j=>showFit(j,include)&&recent(j.firstSeen,1)).length;
     const totals=new Map();
     for(const j of jobs) if(showFit(j,include)) totals.set(j.company,(totals.get(j.company)||0)+1);
     for(const c of data.companies)c.total=totals.get(c.slug)||0;
@@ -190,9 +190,12 @@ function start(feed,fallback){
     $("#sync").textContent=(fallback?"离线快照 ":"更新于 ")+new Date(data.updated).toLocaleString("zh-CN",{month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit"});
     const gaps=data.companies.filter(c=>["failed","unverified"].includes(c.health));
     const warnings=[fallback&&"无法读取云端，已加载部署快照",!recent(data.updated,1.5)&&"数据超过 36 小时未更新",gaps.length&&gaps.length+" 家来源未确认",data.pending&&data.pending+" 条待精筛",data.discoveryErrors.length&&"部分公司发现查询失败"].filter(Boolean);
+    const urgent=warnings.filter(w=>w.includes("快照")||w.includes("36 小时"));
+    $("#alert").hidden=!urgent.length;
+    $("#alert").textContent=urgent.join(" · ");
     $("#health").hidden=!warnings.length;
     $("#sync").classList.toggle("warning",!!warnings.length);
-    $("#health").innerHTML="<summary>"+warnings.join(" · ")+"</summary>"+esc(gaps.map(c=>c.name).join("、"))+"　仅展示已确认开放的职位。";
+    $("#health").innerHTML="<summary>"+"覆盖提醒</summary><div>"+warnings.join(" · ")+"　"+esc(gaps.map(c=>c.name).join("、"))+"　仅展示已确认开放的职位。</div>";
     setup();
     $("#expand").onchange=render;
     $("#query").oninput=render;
@@ -221,6 +224,6 @@ async function read(path){
     try{start(await read(url),false)}
     catch{
         try{start(await read("./feed.json"),true)}
-        catch{$("#sync").textContent="同步失败";$("#count").textContent="无法读取数据，请刷新重试。"}
+        catch{$("#sync").textContent="同步失败";$("#alert").hidden=false;$("#alert").textContent="数据加载失败，请刷新重试。";$("#count").textContent="无法读取数据，请刷新重试。"}
     }
 })();
