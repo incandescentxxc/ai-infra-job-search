@@ -52,9 +52,14 @@ def freeze(home, version, split):
     path = home/version
     path.mkdir(exist_ok=False)
     with (path/"gold.jsonl").open("w") as gold, (path/"inputs.jsonl").open("w") as inputs:
+        by_id = {row["id"]: row for row in candidates}
         for row in rows:
             gold.write(json.dumps(row, ensure_ascii=False)+"\n")
-            inputs.write(json.dumps({k: row[k] for k in ("id","company","title","departments","jd")},
+            item = {k: row[k] for k in ("id","company","title","departments","jd")}
+            if row["rubric"] == "infra-v7" and "state" in by_id[row["id"]]:
+                state = by_id[row["id"]]["state"]
+                item["state"] = {k: state[k] for k in ("title","department","description","company","company_type")}
+            inputs.write(json.dumps(item,
                                     ensure_ascii=False)+"\n")
     return path
 
