@@ -22,7 +22,7 @@ def shingles(text):
     return set(zip(*(words[i:] for i in range(5)))) or {tuple(words)}
 
 
-def sample(pool, known, seed, quotas=QUOTAS):
+def sample(pool, known, seed, quotas=QUOTAS, *, prior_rows=()):
     rng = random.Random(seed)
     blocked = {r["id"] for r in known}
     prior = {" ".join(r["jd"].casefold().split()) for r in known}
@@ -31,14 +31,19 @@ def sample(pool, known, seed, quotas=QUOTAS):
         if row["id"] in blocked or " ".join(row["jd"].casefold().split()) in prior:
             continue
         groups[row["fit"]].append(row)
-    selected, signatures = [], []
+    selected, signatures = [], [shingles(r["jd"]) for r in prior_rows]
+    titles = {(r["company"], r["title"].strip().casefold()) for r in prior_rows}
     for label, rows in groups.items():
         rng.shuffle(rows)
         needed = quotas[label]
         for row in rows:
+            title = (row.get("company"), row.get("title", "").strip().casefold())
+            if prior_rows and title in titles:
+                continue
             parts = shingles(row["jd"])
             if any(len(parts & prev) >= 0.90 * len(parts | prev) for prev in signatures):
                 continue
+            titles.add(title)
             signatures.append(parts)
             selected.append(row)
             needed -= 1
