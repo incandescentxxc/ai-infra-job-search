@@ -5,7 +5,7 @@ from pathlib import Path
 import json
 import os
 
-from daily import DAILY, catalog, luna
+from daily import DAILY, catalog
 from model_cache import FILE
 from scheduled import report
 
@@ -37,9 +37,9 @@ for model in new:
 added = {m: new[m].keys() - old[m].keys() for m in new}
 jev_tokens = sum(new["jev"][k]["usage"]["input_tokens"] for k in added["jev"])
 cost = jev_tokens * 0.042 / 1e6
-for key in added["luna"]:
-    usage = json.loads((luna.OUTPUT / (key + ".json")).read_text())["usage"]
-    cost += (usage["input_tokens"] * 0.10 + usage["output_tokens"] * 0.50) / 1e6
+print("Open roles by classifier:", dict(Counter(
+    j.get("version", "legacy") for j in jobs if j["status"] == "open")))
+print("Company types:", dict(Counter(c["company_type"] for c in companies)))
 print(f"\nEstimated new API cost: USD {cost:.6f}")
 history = Path("published/RUNS.md")
 if not history.exists():
@@ -69,17 +69,14 @@ if "Jev 复用" not in ledger:
             line += " — |" * 4
         lines.append(line)
     history.write_text("\n".join(lines) + "\n")
-reused = []
-for model, filename in (("jev", "predictions.json"), ("luna", "comparison.json")):
-    total = len(json.loads((DAILY / filename).read_text()))
-    reused.append(total - len(added[model]))
+reused = len(json.loads((DAILY / "predictions.json").read_text())) - len(added["jev"])
 jev_enabled = "是" if os.getenv("JEV_ENABLED") == "true" else "否"
-luna_enabled = "是" if os.getenv("LUNA_ENABLED") == "true" else "否"
+
 with history.open("a") as out:
     out.write(f"| [{feed['updated'][:16]}]({url}) | {trigger} | {count} | {issues or '—'} | "
               f"{len(feed['discoveryErrors'])} | {feed['pending']} | {len(added['jev'])} | "
-              f"{len(added['luna'])} | {cost:.6f} | "
-              f"{reused[0]} | {reused[1]} | {jev_enabled} | {luna_enabled} |\n")
+              f"0 | {cost:.6f} | "
+              f"{reused} | 0 | {jev_enabled} | 否 |\n")
 summary = report(history.read_text(), date.fromisoformat(feed["updated"][:10]))
 history.with_name("WEEK.md").write_text(summary)
 print("\n" + summary)

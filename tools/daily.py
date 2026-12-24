@@ -7,7 +7,7 @@ from urllib.parse import urlencode
 
 import enrollment
 import jev_experiment as jev
-import luna_review as luna
+import v7
 from phase2 import CATALOG, ROOT, STATE, build, fetch, request
 
 DAILY = STATE / "daily"
@@ -44,6 +44,8 @@ def catalog():
         companies.append(company)
     if len({c["slug"] for c in companies}) != len(companies):
         raise ValueError("Duplicate company slug")
+    for c in companies:
+        c["company_type"] = v7.TYPES.get(c["slug"], "unknown")
     return companies + enrollment.tracked(companies)
 
 
@@ -69,6 +71,8 @@ def discover(companies):
                         continue
                     candidate = found.setdefault(slug, dict(name=job["company"], slug=slug, queries=[],
                                                             title=job["title"], url=job.get("url") or job.get("apply_url")))
+                    candidate["company_type"] = v7.assess(
+                        slug, job["company"], [job], candidate.get("company_type"))
                     if (query or skill) not in candidate["queries"]:
                         candidate["queries"].append(query or skill)
                 if offset + 50 >= data["meta"]["total"]:
@@ -88,7 +92,7 @@ def collect(company):
         return False
 
 
-def prepare(refresh, limit, reviews):
+def prepare(refresh, limit):
     companies = catalog()
     trials = []
     if refresh:
@@ -103,9 +107,9 @@ def prepare(refresh, limit, reviews):
     if not available:
         raise SystemExit("No snapshots. Run with --fetch.")
     build(available + trials)
-    groups = jev.cohorts(available)
+    groups = jev.cohorts(available, use_v7=True)
     if trials:
-        candidates = jev.cohorts(trials)
+        candidates = jev.cohorts(trials, use_v7=True)
         for c in trials:
             batch = [r for group in candidates.values() for r in group
                      if r[0] == c["name"] and (jev.AI_TITLE.search(r[1]["title"])
@@ -114,23 +118,20 @@ def prepare(refresh, limit, reviews):
     predictions = DAILY / "predictions.json"
     predictions.write_text("[]")
     jev.run(groups, limit, DAILY)
-    (DAILY / "comparison.json").write_text("[]")
-    luna.run(reviews, luna.sample(groups, predictions, controls=0), DAILY)
     if trials:
         from feed import indexed, record
-        enrollment.promote(trials, indexed("predictions.json"), indexed("comparison.json"), record)
+        enrollment.promote(trials, indexed("predictions.json"), {}, record)
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--fetch", action="store_true")
     parser.add_argument("--jev", type=int, default=0)
-    parser.add_argument("--luna", type=int, default=0)
     args = parser.parse_args()
-    if min(args.jev, args.luna) < 0:
+    if args.jev < 0:
         parser.error("Request counts must be nonnegative")
-    for directory in (DAILY, jev.CACHE, luna.OUTPUT):
+    for directory in (DAILY, jev.CACHE):
         directory.mkdir(parents=True, exist_ok=True)
     with (DAILY / "run.lock").open("a") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        prepare(args.fetch, args.jev, args.luna)
+        prepare(args.fetch, args.jev)

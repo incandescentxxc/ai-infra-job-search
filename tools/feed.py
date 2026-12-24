@@ -69,7 +69,7 @@ def record(company, raw, snapshot, prediction, review, *, include_excluded=False
     signals = list(dict.fromkeys(match.lower() for match in SIGNALS.findall(title)))
     description = raw.get("descriptionPlain") or raw.get("content") or raw.get("description") or ""
     signature = fingerprint(company["slug"], title, description)
-    return dict(id="/".join([company["slug"], snapshot["source"], key]), company=company["slug"],
+    return dict(version=prediction.get("version", "v1"), id="/".join([company["slug"], snapshot["source"], key]), company=company["slug"],
                 title=title, location=location, departments=list(filter(None, departments)),
                 url=url, mode=mode, level=level, track=track, fit=fit, jev=answer["choice"],
                 luna=luna["choice"] if luna else None, reason=luna["reason"] if luna else None,
@@ -100,7 +100,6 @@ def export():
     previous = json.loads(OUTPUT.read_text()) if OUTPUT.exists() else {}
     previous_companies = {c["slug"]: c for c in previous.get("companies", [])}
     predictions = indexed("predictions.json")
-    reviews = indexed("comparison.json")
     failures = DAILY / "failed.json"
     failed = set(json.loads(failures.read_text())) if failures.exists() else set()
     companies, jobs = [], []
@@ -108,7 +107,7 @@ def export():
         slug = company["slug"]
         old = [j for j in previous.get("jobs", []) if j["company"] == slug]
         path = STATE / (slug + ".json")
-        info = dict(slug=slug, name=company["name"], category=company["category"],
+        info = dict(slug=slug, name=company["name"], category=company["category"], company_type=company["company_type"],
                     careers=safe_url(company.get("careers")), source=None, fetched=None,
                     board=company.get("ashby") or company.get("greenhouse"))
         if slug in failed or not path.exists():
@@ -136,7 +135,7 @@ def export():
             pair = company["name"], key
             if pair in predictions:
                 decided.add(identity)
-                job = record(company, raw, snapshot, predictions[pair], reviews.get(pair))
+                job = record(company, raw, snapshot, predictions[pair], None)
                 if job:
                     current.append(job)
         visible = {c["id"] for c in current}
