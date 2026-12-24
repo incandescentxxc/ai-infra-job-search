@@ -65,3 +65,20 @@ test("explicit link takes priority over saved preferences and sanitizes invalid 
     assert.equal(parseFilters("age=90&sort=unexpected").age,"");
     assert.equal(parseFilters("page=-3").page,0);
 });
+
+const {withinDays,discover,groupJobs,locationSummary}=vm.runInNewContext(fs.readFileSync("dashboard/roles.js","utf8")+"\n({withinDays,discover,groupJobs,locationSummary})");
+test("three discoveries include one recent publication, an import and an unknown date",()=>{
+    const now=Date.parse("2026-12-24T06:00:00Z");
+    const firstSeen="2026-12-24T05:00:00Z";
+    const {today,published}=discover([firstSeen,"2026-10-15",null].map(date=>({firstSeen,published:date})),now);
+    assert.equal(today.length,3);
+    assert.equal(published,1);
+    assert.equal(withinDays("2026-12-23T06:00:00Z",1,now),false);
+    assert.equal(withinDays("2026-12-25",1,now),false);
+});
+test("new offices preserve old discovery, locations and application links",()=>{
+    const [role]=groupJobs(["Seattle","Austin"].map((city,i)=>({company:"co",signature:"v1",firstSeen:i?"2026-01-01":"2026-01-03",cities:[city],url:city})));
+    assert.equal(role.firstSeen,"2026-01-01");
+    assert.equal(role.links.length,2);
+    assert.equal(locationSummary(role,["Austin"]),"Austin +1");
+});
