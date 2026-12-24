@@ -261,3 +261,23 @@ article{padding:0 var(--gutter) 70px;overflow-wrap:anywhere}
  .jd h4{font-size:18px}
 }
 @media(max-width:355px){.reader{flex-wrap:wrap}#apply{order:4;width:100%}#closeJob{margin-left:auto}dialog{--toolbar:110px}}
+
+#language{border:1px solid #ffffff80;border-radius:7px;color:white;padding:5px 10px;font-size:13px;white-space:nowrap}
+#language:hover,#language:focus-visible{background:#ffffff24}
+@media(max-width:840px){
+ .status{gap:6px;font-size:12px}
+ nav{gap:10px}
+ .choice{flex-wrap:wrap}
+}
+@media(max-width:480px){
+ .bar nav{flex:1;justify-content:space-between}
+ .status{max-width:100%;flex-wrap:wrap}
+ .choice label{border:0;margin:0;padding:0}
+ .choice{row-gap:9px}
+ .caption{flex-wrap:wrap}
+}
+@media(max-width:739px){
+ html:lang(en) #filters{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+ html:lang(en) #filters select{max-width:none}
+ html:lang(en) #filters summary,html:lang(en) #filters select{padding-inline:10px}
+}
