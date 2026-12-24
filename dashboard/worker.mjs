@@ -44,6 +44,11 @@ export default {
         const path=url.pathname==="/"?"/index.html":url.pathname;
         if(!Object.hasOwn(assets,path))return new Response("Not found",{status:404});
         const [type,body]=assets[path];
+        if(type.startsWith("image/")){
+            return new Response(Uint8Array.from(atob(body),ch=>ch.charCodeAt(0)),{headers:{
+                "Content-Type":type,"Cache-Control":"private, max-age=86400"
+            }});
+        }
         return new Response(body,{headers:{"Content-Type":type+"; charset=utf-8","Cache-Control":"no-cache"}});
     }
 };

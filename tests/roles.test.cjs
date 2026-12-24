@@ -82,3 +82,13 @@ test("new offices preserve old discovery, locations and application links",()=>{
     assert.equal(role.links.length,2);
     assert.equal(locationSummary(role,["Austin"]),"Austin +1");
 });
+
+test("the company icon inventory is local and contains raster images",()=>{
+    const directory="dashboard/logos/";
+    const domains=JSON.parse(fs.readFileSync(directory+"domains.json","utf8"));
+    for(const slug of Object.keys(domains)){
+        const jpg=["meta","modal"].includes(slug);
+        const file=fs.readFileSync(directory+slug+(jpg?".jpg":".png"));
+        assert.equal(file.readUInt16BE(0),jpg?0xffd8:0x8950,slug);
+    }
+});
