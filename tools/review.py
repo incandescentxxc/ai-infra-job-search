@@ -4,7 +4,9 @@ from collections import Counter
 from datetime import datetime, timezone
 from hashlib import sha256
 from html import unescape
-from http.server import BaseHTTPRequestHandler, HTTPServer
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from contextlib import closing
+from threading import Lock
 import fcntl
 import json
 from pathlib import Path
@@ -111,23 +113,33 @@ def export(rows, decisions, split):
             yield {**sample, **decision, "rubric": "infra-v1"}
 
 
-def serve(home, port):
+def review_server(home, port):
     path = home/"candidates.jsonl"
-    rows, ids, stamp = [], set(), None
+    lock = Lock()
+    cached = None
 
     def refresh():
-        nonlocal rows, ids, stamp
-        current = path.stat().st_mtime_ns
-        if stamp != current:
-            rows = sorted(read_rows(path), key=lambda r: r["id"])
-            ids = {r["id"] for r in rows}
-            stamp = current
+        # Publish the rows and their ID set together when sync replaces the file.
+        nonlocal cached
+        with lock:
+            stamp = path.stat().st_mtime_ns
+            if cached is None or stamp != cached[0]:
+                rows = sorted(read_rows(path), key=lambda r: r["id"])
+                cached = stamp, rows, {r["id"] for r in rows}
+            return cached[1:]
 
     refresh()
-    db = connect(home/"labels.sqlite")
-    host = f"127.0.0.1:{port}"
+    database = home/"labels.sqlite"
+    with closing(connect(database)):
+        pass
 
     class Handler(BaseHTTPRequestHandler):
+        timeout = 15
+
+        @property
+        def host(self):
+            return "127.0.0.1:" + str(self.server.server_port)
+
         def reply(self, body, mime="application/json", status=200):
             self.send_response(status)
             self.send_header("Content-Type", mime+"; charset=utf-8")
@@ -138,19 +150,20 @@ def serve(home, port):
             self.wfile.write(body.encode())
 
         def do_GET(self):
-            if self.headers.get("Host") != host:
+            if self.headers.get("Host") != self.host:
                 return self.send_error(403)
             if self.path == "/":
                 page = Path(__file__).with_name("review.html").read_text()
                 if home.name.startswith("random-"):
                     page = page.replace("人工标注", "随机盲标 · " + home.name)
                 return self.reply(page, "text/html")
-            refresh()
+            rows, _ = refresh()
             if self.path == "/status":
                 state = home/"sync.json"
                 meta = json.loads(state.read_text()) if state.exists() else {}
                 return self.reply(json.dumps(dict(total=len(rows), updated=meta.get("updated"))))
-            labels = {r["id"]: dict(r) for r in db.execute("SELECT * FROM decisions")}
+            with closing(connect(database)) as db:
+                labels = {r["id"]: dict(r) for r in db.execute("SELECT * FROM decisions")}
             if self.path == "/queue":
                 blind = [{k: row[k] for k in ("id", "company", "title", "jd", "url")} for row in rows]
                 return self.reply(json.dumps(dict(rows=blind, labels=labels), ensure_ascii=False))
@@ -164,22 +177,29 @@ def serve(home, port):
             return self.send_error(404)
 
         def do_POST(self):
-            if (self.path != "/label" or self.headers.get("Host") != host
-                    or self.headers.get("Origin") != "http://"+host
+            if (self.path != "/label" or self.headers.get("Host") != self.host
+                    or self.headers.get("Origin") != "http://"+self.host
                     or self.headers.get_content_type() != "application/json"):
                 return self.send_error(403)
             try:
                 size = int(self.headers.get("Content-Length", "0"))
                 if not 0 < size <= 20000:
                     raise ValueError
-                refresh()
-                save(db, ids, json.loads(self.rfile.read(size)))
+                value = json.loads(self.rfile.read(size))
+                _, ids = refresh()
+                with closing(connect(database)) as db:
+                    save(db, ids, value)
             except (ValueError, KeyError, TypeError):
                 return self.send_error(400)
             return self.reply('{"ok":true}')
 
-    print("http://"+host, flush=True)
-    HTTPServer(("127.0.0.1", port), Handler).serve_forever()
+    return ThreadingHTTPServer(("127.0.0.1", port), Handler)
+
+
+def serve(home, port):
+    with review_server(home, port) as server:
+        print(f"http://127.0.0.1:{server.server_port}", flush=True)
+        server.serve_forever()
 
 
 if __name__ == "__main__":
