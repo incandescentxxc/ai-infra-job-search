@@ -118,3 +118,16 @@ function groupJobs(rows){
     }
     return [...byKey.values()];
 }
+
+function sectionType(text){
+    const title=text.trim().replace(/[:：]$/,"").trim();
+    if(title.length>90)return "";
+    if(/^(?:(?:your|key|job|core|primary|key job|role) )?responsibilities$|^what you(?:['’]ll| will) (?:do|build|work on|be doing)$|^the impact you.will have$|^your impact$/i.test(title))return "岗位职责";
+    if(/^(?:(?:minimum|required|basic|preferred|desired|essential) )?(?:qualifications|requirements|skills|experience)$|^(?:you|what you(?:['’]ll)? bring|what we.re looking for|who you are|what you need|you might thrive in this role if)$/i.test(title))return /preferred|desired/i.test(title)?"加分项":"任职要求";
+    if(/^(?:nice to have|bonus points|bonus qualifications|preferred experience)/i.test(title))return "加分项";
+    if(/^(?:compensation|benefits|pay range|salary|perks|total rewards)(?: (?:&|and) (?:benefits|perks|compensation))?$/i.test(title))return "薪酬福利";
+    return "";
+}
+function isLabel(text){
+    return text.length<75&&(/^(?:about (?:us|the |our )|role overview|the role$|how to apply|why join|equal (?:employment )?opportunity)/i.test(text)&&!/[.!?]$/.test(text)||/^[A-Z][A-Z /&’'-]{3,}$/.test(text));
+}

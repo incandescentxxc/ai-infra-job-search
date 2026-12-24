@@ -25,7 +25,7 @@ async function original(id) {
     const raw=await res.json();
     if(source==="ashby"){
         const job=raw.jobs.find(j=>j.id===key);
-        return {plain:true,text:job?.descriptionPlain};
+        return job?.descriptionHtml?.trim()?{text:job.descriptionHtml}:{plain:true,text:job?.descriptionPlain};
     }
     if(source==="greenhouse")return {encoded:true,text:raw.content};
     return {text:(raw.data||raw).description};

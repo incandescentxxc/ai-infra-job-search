@@ -6,7 +6,7 @@ const labels = {all:"全部职位",strong_fit:"高匹配",adjacent:"相关职位
     ok:"招聘板正常",limited:"近 30 天",failed:"同步失败",unverified:"未确认",open:"开放",closed:"已关闭"};
 const label = x => labels[x] || x;
 const date = t => Number.isFinite(Date.parse(t)) ? new Date(t).toLocaleDateString("zh-CN") : "未知";
-const link = (url,title) => /^https:\/\//i.test(url) ? '<a target="_blank" rel="noopener noreferrer" href="'+esc(url)+'">'+esc(title)+' ↗</a>' : "";
+const link = (url,title) => /^https:\/\//i.test(url) ? '<a target="_blank" rel="noopener noreferrer" href="'+esc(url)+'">'+esc(title)+'</a>' : "";
 const recent=withinDays;
 const readKey="ai-infra-scout.read.v1";
 const seen=new Set();
@@ -227,29 +227,81 @@ function draw(){
         '<div class="empty">当前条件下没有结果。可移除上方条件，或<button id="clear">重置筛选</button></div>';
     $("#pages").innerHTML=visible.length<=size?"":'<button data-page="-1" '+(page?"":"disabled")+'>上一页</button>'+(page+1)+' / '+Math.ceil(visible.length/size)+'<button data-page="1" '+(start+size>=visible.length?"disabled":"")+'>下一页</button>';
 }
-// Rebuild the description with inert text and a small set of formatting tags.
-function description(body, value){
-    if(value.plain){
-        body.classList.add("plain");
-        body.textContent=value.text.trim().replace(/\n{3,}/g,"\n\n");
-        return;
-    }
+// Only reconstruct text and known structural elements. Employer markup stays inert.
+function description(body,value){
     const template=document.createElement("template");
-    template.innerHTML=value.text;
-    if(value.encoded) template.innerHTML=template.content.textContent;
-    const allowed=new Set("P BR UL OL LI B STRONG EM I H1 H2 H3 H4 DIV BLOCKQUOTE PRE".split(" "));
-    function append(parent,node){
-        if(node.nodeType===3) return parent.append(node.textContent);
-        if(["SCRIPT","STYLE","NOSCRIPT","IFRAME","OBJECT","SVG"].includes(node.nodeName)) return;
-        const target=allowed.has(node.nodeName)?document.createElement(node.nodeName):parent;
-        for(const child of node.childNodes)append(target,child);
-        if(target!==parent)parent.append(target);
+    if(value.plain)template.content.append(value.text);
+    else{
+        template.innerHTML=value.text;
+        if(value.encoded)template.innerHTML=template.content.textContent;
     }
     body.replaceChildren();
-    append(body,template.content);
-    for(const p of body.querySelectorAll("p"))if(!p.textContent.trim())p.remove();
+    const shortcuts=$("#sections");
+    shortcuts.replaceChildren();
+    const sections=new Set();
+    let line="",bold="",inBold=false;
+    function flush(parent,kind=""){
+        const text=line.trim();
+        const standalone=bold.trim()===text&&text.length<85;
+        line=bold="";
+        if(!text)return;
+        const group=sectionType(text);
+        const heading=kind==="h4"||(!kind&&(standalone||group||isLabel(text)));
+        const bullet=!kind&&/^(?:[-*•▪‣–]\s+|•)/.test(text);
+        if(bullet){
+            if(parent.lastElementChild?.tagName!=="UL")parent.append(document.createElement("ul"));
+            parent=parent.lastElementChild;
+        }
+        const element=document.createElement(heading?"h4":bullet?"li":kind||"p");
+        element.textContent=bullet?text.replace(/^(?:[-*•▪‣–]\s+|•)/,""):text;
+        parent.append(element);
+        if(!heading||!group||sections.has(group))return;
+        sections.add(group);
+        const button=document.createElement("button");
+        button.textContent=group;
+        button.onclick=()=>{
+            element.tabIndex=-1;
+            element.focus({preventScroll:true});
+            element.scrollIntoView({block:"start"});
+        };
+        shortcuts.append(button);
+    }
+    function visit(parent,node,kind=""){
+        const tag=node.nodeName;
+        if(node.nodeType===3){
+            const lines=node.textContent.replace(/\r/g,"").split("\n");
+            lines.forEach((part,i)=>{
+                if(i&&!kind&&(value.plain||!value.text.includes("<")||lines.length>2))flush(parent);
+                else if(i)line+=" ";
+                line+=part;
+                if(inBold)bold+=part;
+            });
+            return;
+        }
+        if(["SCRIPT","STYLE","NOSCRIPT","IFRAME","OBJECT","SVG","TEMPLATE"].includes(tag))return;
+        if(tag==="BR"){flush(parent,kind);return}
+        if(["UL","OL"].includes(tag)){
+            flush(parent,kind);
+            const list=document.createElement(tag);
+            for(const child of node.childNodes)visit(list,child);
+            flush(list,"li");
+            if(list.childElementCount)parent.append(list);
+            return;
+        }
+        const block=/^(DIV|P|H[1-6]|LI|SECTION|PRE|BLOCKQUOTE|TR|TD|HR)$/.test(tag);
+        if(block)flush(parent,kind);
+        const next=tag==="LI"?"li":/^H[1-6]$/.test(tag)?"h4":tag==="PRE"?"pre":kind;
+        const prior=inBold;
+        inBold=prior||tag==="B"||tag==="STRONG";
+        for(const child of node.childNodes)visit(parent,child,next);
+        inBold=prior;
+        if(block)flush(parent,next);
+    }
+    visit(body,template.content);
+    flush(body);
     if(!body.textContent.trim())throw Error("Empty description");
 }
+
 const descriptions=new Map();
 const dialog=$("dialog");
 let current=-1, pendingJD;
@@ -261,9 +313,9 @@ function viewJob(index,mode="replaceState"){
     $("#position").textContent=(index+1)+" / "+visible.length;
     $("#prevJob").disabled=index===0;
     $("#nextJob").disabled=index===visible.length-1;
-    const links=job.links.map(l=>link(l.url,job.links.length===1?"查看原职位并申请":l.location));
+    const links=job.links.map(l=>link(l.url,job.links.length===1?"去官网申请":l.location));
     $("#apply").innerHTML=links.length===1?links[0]:
-        '<details><summary>选择申请地点 ('+links.length+')</summary><div>'+links.join("")+'</div></details>';
+        '<details><summary>申请地点 ('+links.length+')</summary><div>'+links.join("")+'</div></details>';
     detail(job);
 }
 function readerHistory(){
@@ -305,11 +357,17 @@ async function detail(j){
     markRead(j);
     const why=j.reason || (j.signals?.length?"标题包含 "+j.signals.join("、"):"");
     const locations=[...new Set(j.links.flatMap(l=>l.cities))].join(" · ")||j.location;
-    $("article").innerHTML='<div class="employer">'+companyMark(companies[j.company])+esc(companies[j.company].name)+'</div><h2 id="job-title">'+esc(j.title)+'</h2>'+
-        '<div class="meta">'+esc(locations)+' · '+esc(j.tier)+'</div>'+
-        '<div class="times">发布于 '+date(j.published)+'　首次发现 '+date(j.firstSeen)+'</div>'+
+    const company=companies[j.company];
+    const pin='<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.6"/></svg>';
+    const level='<svg aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="14" rx="3"/><path d="M8 7V4h8v3M3 12q9 4 18 0M12 13v3"/></svg>';
+    $("article").innerHTML='<div class="jobIntro">'+
+        '<div class="employer">'+companyMark(company)+esc(company.name)+'</div>'+
+        '<h2 id="job-title">'+esc(j.title)+'</h2>'+
+        '<div class="meta"><span>'+pin+esc(locations)+'</span><span>'+level+esc(j.tier)+'</span></div>'+
+        '<div class="times"><span>发布于 '+date(j.published)+'</span><span>首次发现 '+date(j.firstSeen)+'</span></div></div>'+
         (why?'<details class="why"><summary>匹配依据</summary><p>'+esc(why)+'</p></details>':"")+
-        '<h3>职位描述</h3><div class="jd" aria-live="polite">正在读取原始职位描述…</div>';
+        '<div class="jdHead"><h3>职位描述</h3><div id="sections"></div></div>'+
+        '<div class="jd" lang="en" aria-live="polite">正在读取原始职位描述…</div>';
     const body=$(".jd");
     if(!dialog.open)dialog.showModal();
     dialog.scrollTop=0;
