@@ -3,6 +3,11 @@ on:
   schedule:
     - cron: '17 12 * * *'
   workflow_dispatch:
+    inputs:
+      backfill_v7:
+        description: "Complete V7 migration (up to 10000 uncached JEV requests)"
+        type: boolean
+        default: false
 
 concurrency:
   group: dashboard-refresh
@@ -37,7 +42,7 @@ jobs:
         run: |
           limits=()
           if [[ -n "$TYPESAFE_API_KEY" ]]; then
-            limits+=(--jev 500)
+            limits+=(--jev ${{ inputs.backfill_v7 && 10000 || 500 }})
             echo "JEV_ENABLED=true" >> "$GITHUB_ENV"
           fi
           python3 tools/daily.py --fetch "${limits[@]}"

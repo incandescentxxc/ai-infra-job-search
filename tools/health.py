@@ -20,6 +20,8 @@ if len(jobs) != len({j["id"] for j in jobs}):
     raise SystemExit("Duplicate job ID")
 if any(not j["url"].startswith("https://") for j in jobs):
     raise SystemExit("Invalid application link")
+if any(job.get("version") != "v7" for job in jobs if job["status"] == "open"):
+    raise SystemExit("Non-V7 opening in published feed")
 print("##", feed["updated"])
 prior = json.loads(Path("published/feed.json").read_text())
 new_companies = {c["slug"] for c in companies} - {c["slug"] for c in prior["companies"]}

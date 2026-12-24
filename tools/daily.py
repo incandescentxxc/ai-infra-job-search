@@ -6,7 +6,7 @@ import json
 from urllib.parse import urlencode
 
 import enrollment
-import jev_experiment as jev
+import screening as jev
 import v7
 from phase2 import CATALOG, ROOT, STATE, build, fetch, request
 
@@ -107,9 +107,9 @@ def prepare(refresh, limit):
     if not available:
         raise SystemExit("No snapshots. Run with --fetch.")
     build(available + trials)
-    groups = jev.cohorts(available, use_v7=True)
+    groups = jev.cohorts(available)
     if trials:
-        candidates = jev.cohorts(trials, use_v7=True)
+        candidates = jev.cohorts(trials)
         for c in trials:
             batch = [r for group in candidates.values() for r in group
                      if r[0] == c["name"] and (jev.AI_TITLE.search(r[1]["title"])
@@ -120,7 +120,7 @@ def prepare(refresh, limit):
     jev.run(groups, limit, DAILY)
     if trials:
         from feed import indexed, record
-        enrollment.promote(trials, indexed("predictions.json"), {}, record)
+        enrollment.promote(trials, indexed("predictions.json"), record)
 
 
 if __name__ == "__main__":

@@ -30,7 +30,7 @@ class EnrollmentTests(unittest.TestCase):
             self.assertEqual(len(trials),1)
             self.assertFalse(e.tracked([]))
             for fit in ("adjacent","needs_review","strong_fit"):
-                e.promote(trials,{("Sample Lab","1"):{}},{},lambda *args:dict(id="role",fit=fit))
+                e.promote(trials,{("Sample Lab","1"):{}},lambda *args:dict(id="role",fit=fit))
                 self.assertEqual(len(e.tracked([])),int(fit=="strong_fit"))
             self.assertFalse(e.tracked([dict(name="Other",slug="x",ashby="sample")]))
             self.assertFalse(e.probe(e.tracked([]),discovery,collect))
