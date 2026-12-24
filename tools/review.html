@@ -27,10 +27,13 @@ details{margin-top:16px;font-size:13px}progress{accent-color:#136856;max-width:1
 <textarea id="note" maxlength="2000" rows="3" placeholder="关键职责或原文证据（可选）"></textarea>
 <button id="save">保存并继续</button><div id="status" role="status"></div>
 <div class="line"><button id="prev">上一条</button><button id="next">跳过</button><button id="clear">撤销标注</button></div>
-<details><summary>标注标准与数据用途</summary>
-<p>只看岗位或所带团队的核心职责，忽略公司名气与职级。</p>
-<p>高匹配直接开发训练、推理、GPU 或 ML 平台。相关包括通用部署平台、智能体运行环境和工程研究混合岗。主要做运维、客户交付、纯研究、安全与产品功能的岗位排除。缺少证据时选信息不足。</p>
-<p>标签保存在本机。按正文固定分组，留出测试集不参与提示词调优和训练。随机盲标 random-v1 扩充后，开发集与留出测试集各 50 条。未标注和信息不足的记录不导出。</p></details></aside></main>
+<details open><summary>V7 标注标准</summary>
+<p>先看本人或所带团队交付什么，再看技术。公司主营业务仅辅助判断边界岗位。</p>
+<p><b>高匹配</b>　训练或推理系统、ML 编译器、GPU 算子、AI 性能建模、专用推理编排和加速器调度。</p>
+<p><b>相关</b>　搜广推 MLE 及专用 ML 平台、通用计算系统、GPU 网络、存储数据面、智能体平台、后训练数据算法、仿真与评测工具。</p>
+<p><b>排除</b>　产品界面、普通业务 API、鉴权、企业 IT、机房维护、项目管理、无工程交付的纯研究。</p>
+<p>缺少具体职责请选择信息不足。遇到边界案例，建议记录决定判断的一句职责原文。</p></details>
+<details><summary>数据用途</summary><p>答案只保存在当前本地批次。开发集复标不会覆盖旧答案。新盲标批次由后台固定分组，测试集不参与调优。</p></details></aside></main>
 <script>
 const $=id=>document.getElementById(id),buttons=[...document.querySelectorAll("[data-v]")];
 let rows=[],labels={},queue=[],pos=0,choice="",busy=false;

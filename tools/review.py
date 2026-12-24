@@ -110,7 +110,7 @@ def export(rows, decisions, split):
         decision = decisions.get(row["id"])
         if row["split"] == split and decision and decision["label"] in LABELS:
             sample = {k: row[k] for k in ("id", "company", "title", "jd", "departments", "snapshot", "split")}
-            yield {**sample, **decision, "rubric": "infra-v1"}
+            yield {**sample, **decision, "rubric": row.get("rubric", "infra-v1")}
 
 
 def review_server(home, port):
@@ -156,6 +156,10 @@ def review_server(home, port):
                 page = Path(__file__).with_name("review.html").read_text()
                 if home.name.startswith("random-"):
                     page = page.replace("人工标注", "随机盲标 · " + home.name)
+                if home.name == "calibration-v7":
+                    page = page.replace("人工标注", "开发集复标 · V7")
+                if home.name in {"calibration-v7", "random-v2"}:
+                    page = re.sub(r'<a href="/(?:golden|dev)\.jsonl".*?</a>', '', page)
                 return self.reply(page, "text/html")
             rows, _ = refresh()
             if self.path == "/status":
@@ -168,6 +172,8 @@ def review_server(home, port):
                 blind = [{k: row[k] for k in ("id", "company", "title", "jd", "url")} for row in rows]
                 return self.reply(json.dumps(dict(rows=blind, labels=labels), ensure_ascii=False))
             if self.path in ("/golden.jsonl", "/dev.jsonl"):
+                if home.name in {"calibration-v7", "random-v2"}:
+                    return self.send_error(404)
                 split = "test" if self.path == "/golden.jsonl" else "dev"
                 samples = list(export(rows, labels, split))
                 if not samples:
