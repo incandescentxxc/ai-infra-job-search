@@ -9,7 +9,8 @@ import random
 import re
 import tempfile
 
-from daily import catalog, DAILY, STATE, jev
+from daily import catalog, DAILY, STATE
+import jev_experiment as jev
 import luna_review as luna
 from feed import record
 from review import HOME, clean, read_rows, serve, split_for

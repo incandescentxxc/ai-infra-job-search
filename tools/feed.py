@@ -45,7 +45,7 @@ def fingerprint(slug, title, description):
     return hashlib.sha256(json.dumps([slug, title.strip().casefold(), description]).encode()).hexdigest()
 
 
-def record(company, raw, snapshot, prediction, review, *, include_excluded=False):
+def record(company, raw, snapshot, prediction, review=None, *, include_excluded=False):
     key, location, eligible, departments, url = normalize(raw, snapshot["source"])
     if not eligible or not safe_url(url):
         return None
@@ -56,14 +56,11 @@ def record(company, raw, snapshot, prediction, review, *, include_excluded=False
         mode = "remote" if raw.get("isRemote") or "remote" in location.lower() else "unknown"
     answer = prediction["answer"]
     flags = prediction["review_flags"]
-    luna = review["luna"] if flags and review else None
-    fit = answer["choice"]
-    if luna and luna["choice"] != fit:
-        fit = "needs_review"
-    elif flags and not luna:
-        fit = "needs_review"
-    elif ("短 JD" in flags or jev.PRODUCT_REVIEW in flags) and not (luna and luna["verified"]):
-        fit = "needs_review"
+    if prediction.get("version") == "v7":
+        fit, luna = answer["choice"], None
+    else:
+        from jev_experiment import legacy_fit
+        fit, luna = legacy_fit(answer, flags, review)
     if fit == "excluded" and not include_excluded:
         return None
     signals = list(dict.fromkeys(match.lower() for match in SIGNALS.findall(title)))
@@ -135,7 +132,7 @@ def export():
             pair = company["name"], key
             if pair in predictions:
                 decided.add(identity)
-                job = record(company, raw, snapshot, predictions[pair], None)
+                job = record(company, raw, snapshot, predictions[pair])
                 if job:
                     current.append(job)
         visible = {c["id"] for c in current}
@@ -152,6 +149,10 @@ def export():
     available = [c for c in catalog() if (STATE / (c["slug"] + ".json")).exists()]
     pending = sum((name, row["id"]) not in predictions for group in jev.cohorts(available).values()
                   for name, row, _ in group)
+    # Old summaries without a matching current request must not be advertised as V7.
+    for job in jobs:
+        if job["status"] == "open" and job.get("version") != "v7":
+            job["status"] = "unverified"
     feed = dict(pending=pending, updated=datetime.now(timezone.utc).isoformat(), companies=companies, jobs=jobs,
                 discoveryErrors=found.get("errors", []), discovered=len(found.get("candidates", [])))
     temp = OUTPUT.with_suffix(".tmp")

@@ -146,7 +146,7 @@ def probe(companies, discovery, collect, today=None):
     return probes
 
 
-def promote(probes, predictions, reviews, record):
+def promote(probes, predictions, record):
     registry = read()
     for c in probes:
         row = registry[c["slug"]]
@@ -155,7 +155,7 @@ def promote(probes, predictions, reviews, record):
             pair = c["name"], str(raw["id"])
             if pair not in predictions:
                 continue
-            job = record(c, raw, snapshot, predictions[pair], reviews.get(pair))
+            job = record(c, raw, snapshot, predictions[pair])
             if job and job["fit"] == "strong_fit":
                 row.update(status="tracked", admitted=row["verified"], evidence=job["id"])
                 print("Auto-enrolled",c["slug"],row["source"])

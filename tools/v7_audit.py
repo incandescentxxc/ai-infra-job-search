@@ -19,7 +19,7 @@ BOUNDARY = re.compile(
 
 
 def candidates(companies):
-    groups = jev.cohorts(companies, use_v7=True)
+    groups = jev.cohorts(companies)
     bodies = {(name, row["id"]): body for group in groups.values() for name, row, body in group}
     for company in companies:
         snapshot = json.loads((STATE / (company["slug"] + ".json")).read_text())
