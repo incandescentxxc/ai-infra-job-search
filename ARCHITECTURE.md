@@ -83,3 +83,7 @@ launchctl bootout gui/$(id -u)/com.infrascout.review-sync
 本地日志 sync.log、sync.err、最近成功状态 sync.json 均在标注库目录。已打开的页面每分钟检查新增数量，保存未提交的选择后刷新即可看到新条目。
 
 Jev 将全栈或产品工程职责判为高匹配或相关时，触发定向 Luna 复核。补充提示只影响这类请求，要求引用岗位本身承担的职责。缺少可验证的原文引证或两次判断有分歧时进入开发者队列。原始分类和用户标签分开保存。
+
+## AI Infra Scout · Orbit 2.0
+
+页面通过 orbit.js 的 Canvas 按页头尺寸绘制像素星空，构建时随 Worker 打包。正式看板从 feed.json 计算数量与更新时间。轻微覆盖异常折叠，离线及超时显示常驻提示。

@@ -2,36 +2,44 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Infra Scout · 美国 AI 基础设施职位</title>
-<link rel="stylesheet" href="styles.css"><script defer src="roles.js"></script><script defer src="app.js"></script>
+<title>AI Infra Scout · 美国 AI 基础设施职位</title>
+<link rel="stylesheet" href="styles.css"><script defer src="orbit.js"></script><script defer src="roles.js"></script><script defer src="app.js"></script>
 </head>
 <body>
-<header><div class="wrap bar">
-<strong><svg width="35" height="35" viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="10" fill="#105749"/><path d="M7 25 17 8h5L12 25zm9 0 7-12 3 5-4 7z" fill="#c7ff94"/><circle cx="28" cy="23" r="2.5" fill="white"/></svg>Infra Scout</strong>
-<nav><button data-tab="all">全部职位</button><button data-tab="today">今日新增</button><button data-tab="companies">公司</button></nav>
-<span id="sync">同步中…</span>
+<header>
+<canvas aria-hidden="true"></canvas>
+<div class="wrap hero">
+<div class="bar">
+<svg aria-hidden="true" width="37" height="34" viewBox="0 0 38 32" fill="white"><path d="M0 28h5v-7h5v-7h5V7h5V1h7v7h-5v7h-5v7h-5v7H0zm17 1v-6h5v-6h5v-6h6v8h-5v6h-5v4zm13 0v-6h7v6z"/></svg>
+<nav><button data-tab="all">全部职位</button><button data-tab="today">今日发现 <b id="todayCount"></b></button><button data-tab="companies">公司</button></nav>
+<div class="status"><span id="sync">同步中…</span><details id="health" hidden></details></div>
+</div>
+<h1>AI Infra <em>Scout</em></h1><span id="summary"></span>
+<svg aria-hidden="true" class=sat viewBox="0 0 240 158" shape-rendering="crispEdges">
+<defs><g id="panel"><path fill="#93caff" d="M0 0h76v6h6v42h-6v6H0Z"/><path fill="white" d="M0 0h76v48H0Z"/><path fill="#1433c2" d="M5 5h66v38H5Z"/><path fill="#397fff" d="M6 6h64v14H6zm0 19h64v15H6z"/><path fill="#c3eaff" d="M20 4h3v40h-3zm17 0h3v40h-3zm17 0h3v40h-3zM4 22h68v3H4Z"/><path fill="white" opacity=".35" d="M8 6h10v4H8zm17 0h10v4H25zm17 0h10v4H42z"/></g></defs>
+<path fill="white" d="M61 89h120v10H61z"/><use href="#panel" transform="translate(83 67) scale(-1 1)"/><use href="#panel" x="157" y="67"/>
+<path fill="#bddaff" d="M92 63h55v62h-8v8h-36v-7H92z"/><path fill="#fff" d="M92 63h42v55H92z"/><path fill="#6c9bff" d="M134 66h13v47h-13zM103 126h36v7h-36z"/><path fill="#183add" d="M101 76h25v8h-25zm0 14h25v7h-25z"/><path fill="#ffbe34" d="M101 104h8v8h-8z"/><path fill="#cdeaff" d="M113 62V43H86v-6H76v-9h83v10h-8v9h-11v7h-13v8z"/><path fill="white" d="M73 24h90v8H73zm8 8h66v7H81zm12 7h46v7H93zm22-26h6v12h-6z"/><path fill="#ffdb58" d="M111 2h14v13h-14z"/><path fill="#fff" d="M116 134h6v11h-6zm-4 11h14v6h-14z"/></svg>
 </div></header>
 <main class="wrap">
-<div class="intro"><div><small>UNITED STATES　/　AI INFRA</small><h1 id="heading">职位看板</h1></div><span id="summary"></span></div>
-<details id="health" hidden></details>
+<div id="alert" role="status" hidden></div>
 <div class="scope">
 <div class="choice"><b>高匹配</b><span id="strong-count"></span><label><input type="checkbox" role="switch" id="expand"><i></i>也显示相关职位 <span id="extra"></span></label></div>
-<details id="rules"><summary>这些职位是怎么筛选的？</summary>
+<details id="rules"><summary>筛选说明</summary>
 <div><p>我们从美国开放职位中，先按部门和标题筛选工程岗位，再结合技术关键词补充大公司的候选岗位。我们阅读职位描述，判断这个人或他带领的团队主要负责什么。职级不影响匹配度。</p>
 <p><b>高匹配 · Strong Fit</b>　直接开发或带队建设模型推理、模型服务、训练基础设施、GPU 调度、机器学习平台、CUDA 算子、高性能计算或 GPU 网络。</p>
 <p><b>相关职位 · Adjacent</b>　主要建设通用云或部署平台、智能体沙箱与编排系统，或同时承担较多基础设施开发和研究工作。</p>
 <p><b>哪些不会展示？</b>　以日常运维、客户部署、安全、产品功能、内部效率助手或纯研究为主的岗位会被排除。描述不足或复核有分歧时暂不展示。匹配度仅反映工作内容，申请条件请看原文。</p></div>
 </details></div>
 <section>
-<div class="tools">
+<div class="sticky"><div class="tools">
 <label class="search"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><input id="query" placeholder="搜索职位、公司或地点" type="search" aria-label="搜索"></label>
 <div id="filters"></div>
 <button id="reset">重置</button>
 </div>
 <div class="caption"><b id="count" aria-live="polite">正在读取职位…</b><select id="sort" aria-label="排序"><option value="published">最近发布</option><option value="firstSeen">最近发现</option><option value="company">公司名称</option></select></div>
-<div id="rows"></div><div id="pages"></div>
+</div><div id="rows"></div><div id="pages"></div>
 </section>
-<footer>Infra Scout　·　时间按本地时区显示，职位状态以招聘官网为准。</footer>
+<footer>AI Infra Scout　·　时间按本地时区显示，职位状态以招聘官网为准。</footer>
 </main>
 <dialog><form method="dialog"><button aria-label="关闭">×</button></form><article></article></dialog>
 </body></html>
