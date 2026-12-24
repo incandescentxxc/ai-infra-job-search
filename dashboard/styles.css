@@ -208,3 +208,20 @@ select{appearance:none;padding-right:28px;background:white url("data:image/svg+x
 #chips button{padding:4px 10px;border-radius:16px;white-space:nowrap;color:#1846b6;background:#edf3ff;font-size:14px}
 #chips button:hover{background:#dbe7ff}
 @media(max-width:720px){#chips{padding:0 12px 6px}}
+#refresh,#publishedToday,.empty button{color:var(--mint);font-size:14px}
+#refresh{margin:4px 24px}
+.caption{flex-wrap:wrap}
+.caption select{margin-left:auto}
+.row.read b{color:#687492;font-weight:500}
+@media(min-width:721px){
+ #rows.single .row{grid-template-columns:minmax(0,3fr) 1.15fr 1fr .8fr 14px}
+ #rows.daily .row{grid-template-columns:minmax(0,3fr) 1.1fr 1fr .8fr 135px 14px}
+ #rows.daily.single .row{grid-template-columns:minmax(0,3fr) 1.1fr 1fr 135px 14px}
+}
+@media(max-width:720px){
+ .daily .row .date{font-size:13px}
+ .single .row .date{grid-column:1/-1;text-align:left}
+ .single .row .date br{display:none}
+ .single .row .date br:after{content:" "}
+ .caption{gap:5px}
+}

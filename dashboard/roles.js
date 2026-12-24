@@ -90,3 +90,31 @@ function encodeFilters(state){
     }
     return params.toString();
 }
+
+function withinDays(t,n,now=Date.now()){
+    const elapsed=now-Date.parse(t);
+    return elapsed>=0&&elapsed<n*86400000;
+}
+function discover(rows,now=Date.now()){
+    const today=rows.filter(j=>withinDays(j.firstSeen,1,now));
+    return {today,published:today.filter(j=>withinDays(j.published,1,now)).length};
+}
+function locationSummary(row,places){
+    const city=row.cities.find(v=>places.includes(v))||row.cities[0];
+    if(!city)return row.location;
+    return city+(row.cities.length>1?" +"+(row.cities.length-1):"");
+}
+function groupJobs(rows){
+    const byKey=new Map();
+    for(const j of rows){
+        const key=[j.company,j.signature||j.id,j.status,j.fit].join("/");
+        if(!byKey.has(key))byKey.set(key,{...j,links:[],cities:[]});
+        const role=byKey.get(key);
+        role.links.push(j);
+        role.cities=[...new Set([...role.cities,...j.cities])];
+        for(const field of ["firstSeen","published"]){
+            if(Date.parse(j[field])<(Date.parse(role[field])||Infinity))role[field]=j[field];
+        }
+    }
+    return [...byKey.values()];
+}

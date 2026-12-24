@@ -7,8 +7,16 @@ const labels = {all:"全部职位",strong_fit:"高匹配",adjacent:"相关职位
 const label = x => labels[x] || x;
 const date = t => Date.parse(t) ? new Date(t).toLocaleDateString("zh-CN") : "未知";
 const link = (url,title) => /^https:\/\//i.test(url) ? '<a target="_blank" rel="noopener noreferrer" href="'+esc(url)+'">'+esc(title)+' ↗</a>' : "";
-const day = 86400000;
-const recent = (t,n) => Date.now()-Date.parse(t)<n*day && Date.parse(t)<=Date.now();
+const recent=withinDays;
+const readKey="ai-infra-scout.read.v1";
+const seen=new Set();
+try{
+    for(const key of JSON.parse(localStorage.getItem(readKey)||"[]"))seen.add(key);
+}catch{}
+function markRead(job){
+    seen.add(job.signature);
+    try{localStorage.setItem(readKey,JSON.stringify([...seen].slice(-3000)))}catch{}
+}
 const url = "https://raw.githubusercontent.com/incandescentxxc/ai-infra-job-search/dashboard-data/feed.json";
 let data, companies, jobs, visible, tab="all", page=0;
 const companyView=()=>tab==="companies";
@@ -103,6 +111,7 @@ function bindFilters(){
             state[el.name]=Array.from(document.querySelectorAll('input[name="'+el.name+'"]:checked'),x=>x.value);
             update(false,true);
         }else if(el.tagName==="SELECT"){
+            if(el.id==="age")delete state.priorAge;
             state[el.id]=el.value;
             update();
         }
@@ -114,15 +123,6 @@ function bindFilters(){
     remember(false);
 }
 
-function group(rows){
-    const byKey=new Map();
-    for(const j of rows){
-        const key=[j.signature,j.status,j.fit].join("/");
-        if(!byKey.has(key)) byKey.set(key,{...j,links:[]});
-        byKey.get(key).links.push(j);
-    }
-    return [...byKey.values()];
-}
 function render(){
     page=state.page;
     chips();
@@ -133,12 +133,12 @@ function render(){
         s.textContent=s.dataset.name+(n?" · "+n:"");
     });
     const matchesPlace=j=>!places.length||j.cities.some(c=>places.includes(c));
-    const eligible=data.jobs.filter(j=>j.status==="open"&&matchesTier(j.tier,levels)&&
+    const eligible=jobs.filter(j=>j.status==="open"&&matchesTier(j.tier,levels)&&
         (!state.age||recent(j.published,+state.age))&&
-        [companies[j.company].name,j.location,...j.cities,j.title,...j.departments].join(" ").toLowerCase().includes(q));
-    const today=eligible.filter(j=>recent(j.firstSeen,1));
-    $("#todayCount").textContent=group(today.filter(j=>showFit(j,include)&&matchesPlace(j)&&
-        (!state.company||j.company===state.company))).length;
+        [companies[j.company].name,j.location,...j.links.map(l=>l.location),...j.cities,j.title,...j.departments].join(" ").toLowerCase().includes(q));
+    const {today}=discover(eligible);
+    $("#todayCount").textContent=today.filter(j=>showFit(j,include)&&matchesPlace(j)&&
+        (!state.company||j.company===state.company)).length;
     const totals=new Map();
     for(const j of jobs) if(showFit(j,include)) totals.set(j.company,(totals.get(j.company)||0)+1);
     for(const c of data.companies)c.total=totals.get(c.slug)||0;
@@ -165,7 +165,7 @@ function render(){
     // Count distinct roles before applying the city filter so multi-selection stays stable.
     const cityInputs=[...document.querySelectorAll('input[name="city"]')];
     const byCity=new Map(cityInputs.map(input=>[input.value,input]));
-    const ranked=rankCities(group(candidates.filter(j=>showFit(j,include))),[...byCity.keys()]);
+    const ranked=rankCities(candidates.filter(j=>showFit(j,include)),[...byCity.keys()]);
     ranked.forEach(([city,count],index)=>{
         const input=byCity.get(city),row=input.parentElement;
         if(!row.querySelector("span")){
@@ -178,7 +178,7 @@ function render(){
         const current=row.parentElement.children[index+1]; // Search input comes first.
         if(current!==row)row.parentElement.insertBefore(row,current||null);
     });
-    const filtered=group(candidates.filter(j=>!places.length||j.cities.some(c=>places.includes(c))));
+    const filtered=candidates.filter(matchesPlace);
     $("#strong-count").textContent=filtered.filter(j=>j.fit==="strong_fit").length;
     $("#extra").textContent="+"+filtered.filter(j=>j.fit==="adjacent").length;
     const key=$("#sort").value;
@@ -191,11 +191,11 @@ function org(c,title,info){
 }
 const pill=k=>'<span class="pill '+esc(k)+'">'+esc(label(k))+'</span>';
 function jobRow(j){
-    const locations=[...new Set(j.links.flatMap(l=>l.cities))];
+    const when=tab==="today"?"发现 "+date(j.firstSeen)+" <br>发布 "+date(j.published):date(j.published);
     return org(companies[j.company],j.title,companies[j.company].name)+
-        '<span class="place">'+esc(locations.join(" · ")||j.location)+'</span>'+
-        '<span class="level">'+esc(j.tier)+'</span>'+pill(j.fit)+
-        '<span class="date">'+date(j.published)+'</span>';
+        '<span class="place">'+esc(locationSummary(j,state.city))+'</span>'+
+        '<span class="level">'+esc(j.tier)+'</span>'+(state.include?pill(j.fit):"")+
+        '<span class="date">'+when+'</span>';
 }
 function companyRow(c){
     return org(c,c.name,c.category)+'<span>'+esc(c.source||"—")+'</span><span>'+c.total+' 个职位</span>'+pill(c.health)+'<span class="date">'+date(c.fetched)+'</span>';
@@ -204,10 +204,17 @@ function draw(){
     const size=25;
     page=Math.min(page,Math.max(0,Math.ceil(visible.length/size)-1));
     const start=page*size;
-    $("#count").textContent=visible.length+(companyView()?" 家公司":" 个职位");
-    const heads=companyView()?["公司","来源","开放职位","覆盖情况","最近同步"]:["职位 / 公司","地点","职级","匹配度","发布日期"];
+    const daily=tab==="today";
+    $("#count").textContent=daily?"24 小时内发现 "+visible.length+" 个":visible.length+(companyView()?" 家公司":" 个职位");
+    const shortcut=$("#publishedToday");
+    shortcut.hidden=!daily;
+    if(daily)shortcut.textContent=state.age==="1"?"取消 24 小时发布限制":"其中 "+discover(visible).published+" 个刚发布";
+    $("#rows").classList.toggle("single",!companyView()&&!state.include);
+    $("#rows").classList.toggle("daily",daily);
+    const heads=companyView()?["公司","来源","开放职位","覆盖情况","最近同步"]:
+        ["职位 / 公司","地点","职级",...(state.include?["匹配度"]:[]),daily?"首次发现 / 发布于":"发布日期"];
     $("#rows").innerHTML=visible.length?'<div class="row head">'+heads.map(h=>'<span>'+h+'</span>').join("")+'</div>'+
-        visible.slice(start,start+size).map((v,i)=>'<button class="row" data-index="'+(start+i)+'" '+(companyView()&&!v.total?"disabled":"")+' >'+(companyView()?companyRow(v):jobRow(v))+'<span class="arrow">›</span></button>').join(""):
+        visible.slice(start,start+size).map((v,i)=>'<button class="row '+(!companyView()&&seen.has(v.signature)?"read":"")+'" data-index="'+(start+i)+'" '+(companyView()&&!v.total?"disabled":"")+' >'+(companyView()?companyRow(v):jobRow(v))+'<span class="arrow">›</span></button>').join(""):
         '<div class="empty">当前条件下没有结果。可移除上方条件，或<button id="clear">重置筛选</button></div>';
     $("#pages").innerHTML=visible.length<=size?"":'<button data-page="-1" '+(page?"":"disabled")+'>上一页</button>'+(page+1)+' / '+Math.ceil(visible.length/size)+'<button data-page="1" '+(start+size>=visible.length?"disabled":"")+'>下一页</button>';
 }
@@ -236,6 +243,7 @@ function description(body, value){
 }
 const descriptions=new Map();
 async function detail(j){
+    markRead(j);
     const why=j.reason || (j.signals.length?"标题包含 "+j.signals.join("、"):"");
     const locations=[...new Set(j.links.flatMap(l=>l.cities))].join(" · ")||j.location;
     const dialog=$("dialog");
@@ -265,7 +273,7 @@ function start(feed,fallback){
         j.tier=jobTier(j);
         j.cities=cities(j.location);
     }
-    jobs=group(data.jobs.filter(j=>j.status==="open"));
+    jobs=groupJobs(data.jobs.filter(j=>j.status==="open"));
 
     data.companies=Object.values(companies);
     $("#sync").textContent=(fallback?"离线快照 ":"更新于 ")+new Date(data.updated).toLocaleString("zh-CN",{month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit"});
@@ -278,6 +286,34 @@ function start(feed,fallback){
     $("#sync").classList.toggle("warning",!!warnings.length);
     $("#health").innerHTML="<summary>"+"覆盖提醒</summary><div>"+warnings.join(" · ")+"　"+esc(gaps.map(c=>c.name).join("、"))+"　仅展示已确认开放的职位。</div>";
     bindFilters();
+    $("#publishedToday").onclick=()=>{
+        if(state.age==="1"){
+            state.age=state.priorAge||"";
+            delete state.priorAge;
+        }else{
+            state.priorAge=state.age;
+            state.age="1";
+        }
+        update(true);
+    };
+    $("dialog").onclose=draw;
+    $("#refresh").onclick=()=>location.reload();
+    let lastCheck=0;
+    document.onvisibilitychange=async()=>{
+        if(document.hidden||Date.now()-lastCheck<60000)return;
+        lastCheck=Date.now();
+        if(!recent(data.updated,1.5)){
+            $("#alert").hidden=false;
+            $("#alert").textContent="数据超过 36 小时未更新";
+        }
+        try{
+            const latest=await read(url);
+            if(Date.parse(latest.updated)>Date.parse(data.updated)||fallback)$("#refresh").hidden=false;
+        }catch{
+            $("#alert").hidden=false;
+            $("#alert").textContent="暂时无法检查更新，仍显示上一次的数据。";
+        }
+    };
     document.onclick=e=>{
         document.querySelectorAll("#filters details[open]").forEach(d=>{if(!d.contains(e.target))d.open=false});
         const btn=e.target.closest("button"); if(!btn)return;
