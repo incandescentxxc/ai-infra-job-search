@@ -36,7 +36,17 @@ def freeze(home, version, split):
         raise ValueError("Choose a short version name")
     db = connect(home/"labels.sqlite")
     labels = {r["id"]: dict(r) for r in db.execute("SELECT * FROM decisions")}
-    rows = list(export(read_rows(home/"candidates.jsonl"), labels, split))
+    db.close()
+    candidates = read_rows(home/"candidates.jsonl")
+    manifest = home/"manifest.json"
+    targets = json.loads(manifest.read_text()).get("targets") if manifest.exists() else None
+    if targets:
+        expected = {key: sum(counts.values()) for key, counts in targets.items()}
+        confirmed = Counter(r["split"] for r in candidates
+                            if labels.get(r["id"], {}).get("label") in LABELS)
+        if confirmed != expected or len(candidates) != sum(expected.values()):
+            raise ValueError("Complete both audit splits before freezing")
+    rows = list(export(candidates, labels, split))
     if not rows:
         raise ValueError("No confirmed samples in this split yet")
     path = home/version

@@ -7,9 +7,23 @@ import unittest
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
 from blind_audit import sample, baseline
 from review import connect, save
+from extend_audit import select_extra
 
 
 class AuditTests(unittest.TestCase):
+    def test_extend_keeps_prior_membership_and_blocks_near_duplicates(self):
+        jd = " ".join("term"+str(i) for i in range(100))
+        old = [dict(id="a", company="A", title="GPU", split="dev", jd=jd)]
+        base = [dict(id="a", label="adjacent")]
+        pool = [dict(id=k, company=k, title="Engineer", split="test", jd=text, fit="adjacent")
+                for k, text in [("b", jd+" extra"), ("c", "new job")]]
+        targets = {key: {"adjacent": 1} for key in ("dev", "test")}
+        self.assertEqual(select_extra(pool, old, base, [], 1, targets), pool[1:])
+        with self.assertRaises(ValueError):
+            select_extra(pool[:1], old, base, [], 1, targets)
+        with self.assertRaises(ValueError):
+            select_extra(pool, old, [], [], 1, targets)
+
     def test_repeatable_independent_strata(self):
         pool = [dict(id=str(n), jd="job "+str(n), fit="excluded" if n < 5 else "adjacent")
                 for n in range(10)]
@@ -35,7 +49,12 @@ class AuditTests(unittest.TestCase):
             (home/"baseline.jsonl").write_text("".join(json.dumps(dict(
                 id=r["id"], label="adjacent", jev="excluded"))+"\n" for r in rows))
             db = connect(home/"labels.sqlite")
+            targets = {key: {"adjacent": 1} for key in ("dev", "test")}
+            (home/"manifest.json").write_text(json.dumps(dict(targets=targets)))
             for row in rows:
+                if row["id"] == "test":
+                    with self.assertRaisesRegex(ValueError, "Complete both"):
+                        baseline(home, "v1", "dev")
                 save(db, {row["id"]}, dict(id=row["id"], label="adjacent"))
             db.close()
             baseline(home, "v1", "dev")

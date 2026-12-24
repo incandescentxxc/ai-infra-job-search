@@ -30,7 +30,7 @@ details{margin-top:16px;font-size:13px}progress{accent-color:#136856;max-width:1
 <details><summary>标注标准与数据用途</summary>
 <p>只看岗位或所带团队的核心职责，忽略公司名气与职级。</p>
 <p>高匹配直接开发训练、推理、GPU 或 ML 平台。相关包括通用部署平台、智能体运行环境和工程研究混合岗。主要做运维、客户交付、纯研究、安全与产品功能的岗位排除。缺少证据时选信息不足。</p>
-<p>标签保存在本机。按正文固定划分约 80% 开发集和 20% 留出测试集，后者不参与提示词调优和训练。未标注和信息不足的记录不导出。</p></details></aside></main>
+<p>标签保存在本机。按正文固定分组，留出测试集不参与提示词调优和训练。随机盲标 random-v1 扩充后，开发集与留出测试集各 50 条。未标注和信息不足的记录不导出。</p></details></aside></main>
 <script>
 const $=id=>document.getElementById(id),buttons=[...document.querySelectorAll("[data-v]")];
 let rows=[],labels={},queue=[],pos=0,choice="",busy=false;
