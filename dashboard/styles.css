@@ -202,3 +202,9 @@ select{appearance:none;padding-right:28px;background:white url("data:image/svg+x
  .row .date,.row .place,.row .level{font-size:14px}
 }
 @media(max-height:540px){.sticky{position:relative}}
+#filters[hidden]{display:none}
+#chips{padding:0 24px 8px;display:flex;gap:6px;overflow:auto}
+#chips:empty{display:none}
+#chips button{padding:4px 10px;border-radius:16px;white-space:nowrap;color:#1846b6;background:#edf3ff;font-size:14px}
+#chips button:hover{background:#dbe7ff}
+@media(max-width:720px){#chips{padding:0 12px 6px}}
