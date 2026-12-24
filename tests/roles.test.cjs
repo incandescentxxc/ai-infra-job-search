@@ -92,3 +92,19 @@ test("the company icon inventory is local and contains raster images",()=>{
         assert.equal(file.readUInt16BE(0),jpg?0xffd8:0x8950,slug);
     }
 });
+
+const {sectionType,isLabel}=vm.runInNewContext(fs.readFileSync("dashboard/roles.js","utf8")+"\n({sectionType,isLabel})");
+test("reader shortcuts follow actual headings across job boards",()=>{
+    for(const heading of ["What You’ll Do","Key job responsibilities","Responsibilities:"])
+        assert.equal(sectionType(heading),"岗位职责");
+    assert.equal(sectionType("Minimum qualifications:"),"任职要求");
+    assert.equal(sectionType("Nice to Have"),"加分项");
+    assert.equal(sectionType("Compensation & Benefits"),"薪酬福利");
+    assert.ok(isLabel("About the team"));
+});
+test("reader does not invent sections from prose",()=>{
+    for(const line of ["Your responsibilities include building shared infrastructure.","You will work with our team.","About the team, we have more to share."]){
+        assert.equal(sectionType(line),"");
+        assert.equal(isLabel(line),false);
+    }
+});
