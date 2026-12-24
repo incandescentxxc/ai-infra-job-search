@@ -79,5 +79,7 @@
 
 | 步骤 | 范围 | 状态 | 验证 |
 |---|---|---|---|
-| 05 | 职位列表、公司目录和详情的品牌图标 | [已合并 #24](https://github.com/incandescentxxc/ai-infra-job-search/pull/24) | 72 个图标逐项通过 Worker 文件校验，11 项前端测试通过，缺图回退缩写 |
-| 06 | 重排职位详情和原始 JD | [已实现 #25](https://github.com/incandescentxxc/ai-infra-job-search/pull/25) | 13 项前端和 47 项 Python 测试通过，验证 AWS、Google、Lambda、Anthropic 的原文排版及手机视图 |
+| 05 | 职位列表、公司目录和详情的品牌图标 | [已上线 #24](https://github.com/incandescentxxc/ai-infra-job-search/pull/24) | 72 个图标逐项通过 Worker 文件校验，11 项前端测试通过，缺图回退缩写 |
+| 06 | 重排职位详情和原始 JD | [已上线 #25](https://github.com/incandescentxxc/ai-infra-job-search/pull/25) | 13 项前端和 47 项 Python 测试通过，验证 AWS、Google、Lambda、Anthropic 的原文排版及手机视图 |
+
+2026-12-24 06:58 UTC 已发布至原私有站点。主分支 cad772e，Sites 37f7b1b。线上核实 Mid / Senior 筛选保留，AWS 图标成功解码，职责入口与原文标题匹配。
