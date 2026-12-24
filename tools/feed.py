@@ -45,7 +45,7 @@ def fingerprint(slug, title, description):
     return hashlib.sha256(json.dumps([slug, title.strip().casefold(), description]).encode()).hexdigest()
 
 
-def record(company, raw, snapshot, prediction, review):
+def record(company, raw, snapshot, prediction, review, *, include_excluded=False):
     key, location, eligible, departments, url = normalize(raw, snapshot["source"])
     if not eligible or not safe_url(url):
         return None
@@ -64,7 +64,7 @@ def record(company, raw, snapshot, prediction, review):
         fit = "needs_review"
     elif ("短 JD" in flags or jev.PRODUCT_REVIEW in flags) and not (luna and luna["verified"]):
         fit = "needs_review"
-    if fit == "excluded":
+    if fit == "excluded" and not include_excluded:
         return None
     signals = list(dict.fromkeys(match.lower() for match in SIGNALS.findall(title)))
     description = raw.get("descriptionPlain") or raw.get("content") or raw.get("description") or ""

@@ -141,7 +141,10 @@ def serve(home, port):
             if self.headers.get("Host") != host:
                 return self.send_error(403)
             if self.path == "/":
-                return self.reply(Path(__file__).with_name("review.html").read_text(), "text/html")
+                page = Path(__file__).with_name("review.html").read_text()
+                if home.name.startswith("random-"):
+                    page = page.replace("人工标注", "随机盲标 · " + home.name)
+                return self.reply(page, "text/html")
             refresh()
             if self.path == "/status":
                 state = home/"sync.json"
