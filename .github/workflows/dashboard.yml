@@ -33,17 +33,12 @@ jobs:
           python3 -m unittest discover
       - name: Refresh sources and classify within limits
         env:
-          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
           TYPESAFE_API_KEY: ${{ secrets.TYPESAFE_API_KEY }}
         run: |
           limits=()
           if [[ -n "$TYPESAFE_API_KEY" ]]; then
             limits+=(--jev 500)
             echo "JEV_ENABLED=true" >> "$GITHUB_ENV"
-          fi
-          if [[ -n "$OPENAI_API_KEY" ]]; then
-            limits+=(--luna 150)
-            echo "LUNA_ENABLED=true" >> "$GITHUB_ENV"
           fi
           python3 tools/daily.py --fetch "${limits[@]}"
       - name: Validate and publish summaries

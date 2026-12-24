@@ -6,6 +6,7 @@ import subprocess
 import time
 from urllib.parse import urlsplit
 
+from v7 import assess
 from phase2 import ROOT, STATE, normalize
 
 REGISTRY = STATE / "daily/registry.json"
@@ -69,6 +70,7 @@ def company(row):
             or not SAFE.fullmatch(row["board"])):
         raise ValueError("Invalid persisted board")
     return dict(slug=row["slug"], name=row["name"], category="自动发现",
+                company_type=assess(row["slug"], row["name"], [], row.get("company_type")),
                 careers=row["careers"], large_company=True, **{source:row["board"]})
 
 
@@ -97,7 +99,12 @@ def probe(companies, discovery, collect, today=None):
             continue
         row = registry.setdefault(slug, dict(status="candidate", first=today.isoformat()))
         if row["status"] == "candidate":
+            prior_type = row.get("company_type", "unknown")
             row.update(item, last=today.isoformat())
+            row["company_type"] = assess(slug, item["name"], [], (
+                prior_type if prior_type != "unknown" else item.get("company_type")))
+    for r in registry.values():
+        r.setdefault("company_type", "unknown")
     pool = [r for r in registry.values() if r["status"] == "candidate"
             and r["last"] >= (today-timedelta(days=14)).isoformat()
             and r.get("retry", "") <= today.isoformat() and not tokens(r) & reserved]
@@ -123,10 +130,18 @@ def probe(companies, discovery, collect, today=None):
                                                   for j in raw["jobs"]):
                 continue
             row["verified"] = today.isoformat()
+            c["company_type"] = row["company_type"] = assess(
+                row["slug"], row["name"], raw["jobs"], row["company_type"])
             probes.append(c)
             reserved |= tokens(c)
         except (OSError, subprocess.SubprocessError, KeyError, TypeError, ValueError):
             print("Candidate verification failed:",row["slug"])
+    for c in companies:
+        row = registry.get(c["slug"])
+        path = STATE / (c["slug"] + ".json")
+        if row and row["status"] == "tracked" and path.exists():
+            row["company_type"] = c["company_type"] = assess(
+                c["slug"], c["name"], json.loads(path.read_text())["jobs"], row.get("company_type"))
     write(registry)
     return probes
 

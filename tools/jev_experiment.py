@@ -13,6 +13,7 @@ import time
 from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 
+import v7
 from phase2 import CATALOG, DATABASE, ROOT, STATE
 from phase2_replay import OTHER_FUNCTION, route
 
@@ -56,7 +57,7 @@ AI_DESCRIPTION = re.compile(
 
 
 
-def cohorts(companies=None):
+def cohorts(companies=None, *, use_v7=False):
     if companies is None:
         companies = json.loads(CATALOG.read_text())
     groups = {"priority": [], "extra": [], "small": []}
@@ -86,7 +87,8 @@ def cohorts(companies=None):
                 if not engineering and group != "priority":
                     continue
                 state = dict(title=title, department=departments, description=text)
-                body = json.dumps(dict(SPEC, state=state), ensure_ascii=False).encode()
+                body = (v7.payload(company, state) if use_v7 else
+                        json.dumps(dict(SPEC, state=state), ensure_ascii=False).encode())
                 groups[group].append((name, row, body))
     return groups
 
@@ -98,8 +100,11 @@ def classify(body, key):
         try:
             with urlopen(req, timeout=45) as response:
                 result = json.load(response)
-            answer = result["answers"]["fit"]
-            if answer["choice"] not in LABELS or not isinstance(result["usage"]["input_tokens"], int):
+            if "strong" in json.loads(body)["questions"]:
+                v7.decision(result["answers"])
+            elif result["answers"]["fit"]["choice"] not in LABELS:
+                raise ValueError("Unexpected Jev choice")
+            if not isinstance(result["usage"]["input_tokens"], int):
                 raise ValueError("Unexpected Jev response")
             return result
         except HTTPError as error:
@@ -175,14 +180,19 @@ def run(groups, limit, output=CACHE):
             if not path.exists():
                 continue
             result = json.loads(path.read_text())
-            answer = result["answers"]["fit"]
+            dual = "strong" in result["answers"]
+            if dual:
+                answer = {"choice": v7.decision(result["answers"])}
+                flags = ["V7 分类冲突"] if answer["choice"] == "needs_review" else []
+            else:
+                answer = result["answers"]["fit"]
+                flags = review_flags(json.loads(body)["state"], answer)
             choice = answer["choice"]
             counts[choice] += 1
             if path not in billed:
                 tokens += result["usage"]["input_tokens"]
                 billed.add(path)
-            flags = review_flags(json.loads(body)["state"], answer)
-            review.append(dict(group=group, company=name, id=row["id"], title=row["title"],
+            review.append(dict(version="v7" if dual else "v1", group=group, company=name, id=row["id"], title=row["title"],
                                url=row["url"], answer=answer, review_flags=flags, manual_label=None))
         report.append(f"| {group} | {sum(counts.values())}/{len(records)} | {counts['strong_fit']} | "
                       f"{counts['adjacent']} | {counts['excluded']} | {counts['needs_review']} | "

@@ -14,11 +14,11 @@ Python 任务从公司配置和公开职位源建立快照，先筛美国岗位�
 
 ## 采集和复核
 
-Python 3.11+ 和 curl，无第三方 Python 依赖。入口为 `python3 tools/daily.py`。默认只回放本地快照。加 `--fetch` 刷新公司列表与美国岗位，`--jev N --luna M` 分别限制本次新增模型请求量。设置环境变量 TYPESAFE_API_KEY 和 OPENAI_API_KEY，或使用本机 .env.local。默认零次付费调用。
+Python 3.11+ 和 curl，无第三方 Python 依赖。入口为 `python3 tools/daily.py`。默认只回放本地快照。加 `--fetch` 刷新公司列表与美国岗位，`--jev N` 限制本次新增模型请求量。设置环境变量 TYPESAFE_API_KEY 和 OPENAI_API_KEY，或使用本机 .env.local。默认零次付费调用。
 
 - 公司集合来自 track_list.json 的 active 项和 phase2.json 的实验公司。每次对 Freehire 执行美国近七天的关键词及 vLLM 技能查询。新公司进入独立候选池，验证后才写进配置。
 - 招聘板优先 Ashby 和 Greenhouse，退回 Freehire 时限定美国近 30 天，翻页读取。快照和 SQLite 在 scrape_state/phase2/。空的聚合搜索结果不能证明公司停止招聘。
-- 小公司按工程部门或技术标题筛选。大型企业增加专项标题和 JD 技术词召回。无职级排除。Jev 使用 tools/jev_request.json；Luna 仅处理有标记的岗位，独立读取同一份正文，不接收上游结论。缓存按请求内容寻址。实验脚本保留离线回放入口，日更输出在 daily/ 子目录。
+- 小公司按工程部门或技术标题筛选。大型企业增加专项标题和 JD 技术词召回。无职级排除。日更使用 tools/jev_v7.json，一次 JEV 请求共享职位与公司信息，分别问是否高匹配和是否相关。两项均为是时高匹配，仅相关为是时相关，均否时排除。仅高匹配为是时进入人工复核。日更不调用 Luna，历史实验可以单独回放。缓存按请求内容寻址。实验脚本保留离线回放入口，日更输出在 daily/ 子目录。
 
 ## 增量导出
 
@@ -36,7 +36,7 @@ Python 3.11+ 和 curl，无第三方 Python 依赖。入口为 `python3 tools/da
 
 - 前端和详情服务由私有 Sites 部署。公开 GitHub 仓库的独立 dashboard-data 分支仅持久化公开招聘摘要 feed.json 与脱敏分类缓存 labels.json。修改前端后需重新发布站点。日常数据更新无需重新部署。
 - [Dashboard refresh](https://github.com/incandescentxxc/ai-infra-job-search/actions/workflows/dashboard.yml) 每天 12:17 UTC 触发，也可在 main 手动运行。并发限制为一次，45 分钟超时。写入前检查来源、ID 和申请链接。任务中断时沿用上次成功的数据。单个来源失败会显示未确认。
-- 仓库 Secrets 中配置 TYPESAFE_API_KEY 和 OPENAI_API_KEY 时，每轮分别最多新增 500 个 Jev 和 150 个 Luna 分类请求，网络重试另计。未配置的服务只读旧缓存，新岗位待精筛，复核不足显示待确认。以 Actions 每次运行摘要追踪覆盖、缓存增量和积压，费用以服务商账单为准。
+- 仓库 Secrets 中配置 TYPESAFE_API_KEY 时，每轮最多新增 500 个 JEV 分类请求，网络重试另计。未配置的服务只读旧缓存，新岗位待精筛，复核不足显示待确认。以 Actions 每次运行摘要追踪覆盖、缓存增量和积压，费用以服务商账单为准。
 
 ## 运行验收
 
@@ -97,3 +97,10 @@ Jev 将全栈或产品工程职责判为高匹配或相关时，触发定向 Lun
 品牌图标来自各公司网站图标（通过 Google S2 获取），域名记录在 dashboard/logos/domains.json。构建后从同源路径加载，缺图回退缩写。新增图标采用公司 slug 命名。
 
 详情抽屉按来源还原段落、标题和项目符号。Ashby 优先使用结构化正文，Greenhouse 解码一次，所有来源只从惰性模板读取文字，再以固定标签重建。跳转按钮仅指向原文存在的明确章节。
+
+
+## V7 迁移与公司评估
+
+公司类型优先参考 company-tracker/company_types.json，未明确分类时保留 unknown。新公司发现时从招聘简介的明确主营业务语句提取类型，验证招聘板时可再次补充，跨批次保存在 registry.json。仅用公司名称、岗位和类型作为模型输入，不把岗位全文写入注册表。类别只为灰色岗位提供参考，入库仍要求高匹配。
+
+切换版本时重新按请求摘要缓存。每轮最多 500 次新调用。未重算的未变更岗位沿用旧结果，数据源暂不可验证时沿用原有状态逻辑。运行摘要显示版本和待处理数。历史缓存保留，不再导入 Luna 文件或使用其输出做新决策。工作流不再注入 OpenAI 密钥。
