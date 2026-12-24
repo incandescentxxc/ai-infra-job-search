@@ -50,3 +50,18 @@ test("companies must have a visible opening in a selected city",()=>{
     assert.deepEqual([...match(rows,true,["New York"])],["a","b"]);
     assert.deepEqual([...match(rows,true,["Boston"])],[]);
 });
+
+const {parseFilters,encodeFilters}=vm.runInNewContext(fs.readFileSync("dashboard/roles.js","utf8")+"\n({parseFilters,encodeFilters})",{URLSearchParams});
+test("restore multiple filters without losing query or sharing read history",()=>{
+    const state=parseFilters("tab=today&city=New+York&city=Austin&level=Staff%2B&q=training&include=1&page=2");
+    assert.equal(state.city.length,2);
+    assert.equal(state.level[0],"Staff+");
+    assert.deepEqual(parseFilters(encodeFilters({...state,reads:["private"]})),state);
+    assert.equal(encodeFilters({...state,reads:["private"]}).includes("private"),false);
+});
+test("explicit link takes priority over saved preferences and sanitizes invalid choices",()=>{
+    assert.equal(parseFilters("","city=Austin").city[0],"Austin");
+    assert.equal(parseFilters("tab=all","city=Austin").city.length,0);
+    assert.equal(parseFilters("age=90&sort=unexpected").age,"");
+    assert.equal(parseFilters("page=-3").page,0);
+});

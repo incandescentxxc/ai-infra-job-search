@@ -65,3 +65,28 @@ function matchesTier(tier, selected) {
     return !selected.length || selected.includes(tier) ||
         (tier==="职级未注明" && selected.some(level=>level!=="Management"));
 }
+
+function parseFilters(hash,prefs=""){
+    const params=new URLSearchParams(hash||prefs);
+    const choice=(name,values)=>values.includes(params.get(name))?params.get(name):values[0];
+    return {
+        tab:choice("tab",["all","today","companies"]),
+        q:params.get("q")||"",directory:params.get("directory")||"",
+        company:params.get("company")||"",
+        city:[...new Set(params.getAll("city").filter(Boolean))],
+        level:tiers.filter(t=>params.getAll("level").includes(t)),
+        age:choice("age",["","1","7","30"]),
+        sort:choice("sort",["published","firstSeen","company"]),
+        include:params.get("include")==="1",
+        page:Math.max(0,Math.floor(Number(params.get("page"))||0))
+    };
+}
+function encodeFilters(state){
+    const params=new URLSearchParams();
+    for(const key of ["tab","q","directory","company","city","level","age","sort","include","page"]){
+        const val=state[key];
+        if(Array.isArray(val))for(const item of val)params.append(key,item);
+        else if(val&&!(key==="sort"&&val==="published"))params.set(key,val===true?"1":val);
+    }
+    return params.toString();
+}

@@ -14,33 +14,106 @@ let data, companies, jobs, visible, tab="all", page=0;
 const companyView=()=>tab==="companies";
 const options = (id,values) => '<select aria-label="'+esc(values[0][1])+'" id="'+id+'">'+values.map(([k,v])=>'<option value="'+esc(k)+'">'+esc(v)+'</option>').join("")+'</select>';
 const multiple = (key,title,values)=>'<details><summary data-name="'+title+'">'+title+'</summary><div class="pop">'+values.map(v=>'<label><input type="checkbox" name="'+key+'" value="'+esc(v)+'">'+esc(label(v))+'</label>').join("")+'</div></details>';
-function setup(next="all",company=""){
-    tab=next;
-    document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("active",b.dataset.tab===tab));
+const prefsKey="ai-infra-scout.filters.v1";
+let state;
+function restore(){
+    let stored="";
+    try{stored=localStorage.getItem(prefsKey)||""}catch{}
+    state=parseFilters(location.hash.slice(1),stored);
+    setup();
+}
+function remember(push=true){
+    state.tab=tab;
+    state.page=page;
+    const encoded=encodeFilters(state);
+    history[push?"pushState":"replaceState"]({},"","#"+encoded);
+}
+function setup(){
+    tab=state.tab;
+    $("#expand").checked=state.include;
+    $("#sort").value=state.sort;
+    document.querySelectorAll("nav button").forEach(b=>{
+        b.classList.toggle("active",b.dataset.tab===tab);
+        b.setAttribute("aria-pressed",String(b.dataset.tab===tab));
+    });
     $("#summary").textContent="美国 AI 基础设施职位　·　追踪 "+data.companies.length+" 家公司";
-    $("#query").value="";
+    $("#query").value=companyView()?state.directory:state.q;
     $("#query").placeholder=companyView()?"搜索公司或来源":"搜索职位、公司或地点";
     $("#sort").hidden=companyView();
-    $("#filters").innerHTML=companyView()?"":options("company",[["","所有公司"]])+
+    $("#filters").hidden=companyView();
+    $("#filters").innerHTML=options("company",[["","所有公司"]])+
         multiple("level","职级",tiers)+
-        multiple("city","城市",rankCities(jobs).map(([city])=>city))+
+        multiple("city","城市",Array.from(new Set([...rankCities(jobs).map(([city])=>city),...state.city])))+
         options("age",[["","发布时间"],["1","24 小时内"],["7","近 7 天"],["30","近 30 天"]]);
-    if(!companyView()){
-        $('input[name="level"]').closest(".pop").insertAdjacentHTML("beforeend",
-            '<div class="tier-hint">选择非管理岗时，默认包含职级未注明的岗位。</div>');
-        const pop=$('input[name="city"]')?.closest(".pop");
-        if(pop){
-            pop.insertAdjacentHTML("afterbegin",'<input class="city-search" type="search" placeholder="搜索城市" aria-label="搜索城市">');
-            pop.firstChild.oninput=e=>{
-                const input=e.target.value.trim().toLowerCase();
-                const term=input==="la"?"los angeles":input;
-                for(const row of pop.querySelectorAll("label"))row.hidden=!row.querySelector("input").value.toLowerCase().includes(term);
-            };
-        }
+    $("#age").value=state.age;
+    for(const el of document.querySelectorAll("#filters input"))el.checked=state[el.name].includes(el.value);
+    $('input[name="level"]').closest(".pop").insertAdjacentHTML("beforeend",
+        '<div class="tier-hint">选择非管理岗时，默认包含职级未注明的岗位。</div>');
+    const pop=$('input[name="city"]')?.closest(".pop");
+    if(pop){
+        pop.insertAdjacentHTML("afterbegin",'<input class="city-search" type="search" placeholder="搜索城市" aria-label="搜索城市">');
+        pop.firstChild.oninput=e=>{
+            const input=e.target.value.trim().toLowerCase();
+            const term=input==="la"?"los angeles":input;
+            for(const row of pop.querySelectorAll("label"))row.hidden=!row.querySelector("input").value.toLowerCase().includes(term);
+        };
     }
-    if(company) $("#company").add(new Option(companies[company].name,company,true,true));
     render();
 }
+function chips(){
+    const entries=companyView()?[["directory",state.directory]]:[
+        ["q",state.q],["company",companies[state.company]?.name||state.company],
+        ...state.level.map(v=>["level",v]),...state.city.map(v=>["city",v]),
+        ["age",state.age?$("#age").selectedOptions[0].text:""]];
+    $("#chips").replaceChildren();
+    for(const [key,value] of entries){
+        if(!value)continue;
+        const button=document.createElement("button");
+        button.textContent=value+" ×";
+        button.setAttribute("aria-label","移除 "+value);
+        button.onclick=()=>{
+            if(Array.isArray(state[key]))state[key]=state[key].filter(v=>v!==value);
+            else state[key]="";
+            update(true,key==="level"||key==="city");
+        };
+        $("#chips").append(button);
+    }
+}
+function update(rebuild=false,persist=false,push=true){
+    if(persist){
+        try{localStorage.setItem(prefsKey,encodeFilters({city:state.city,level:state.level}))}catch{}
+    }
+    state.page=0;
+    if(rebuild)setup();else render();
+    remember(push);
+}
+function clearFilters(){
+    if(companyView())state.directory="";
+    else state={...parseFilters("tab="+tab),directory:state.directory};
+    update(true,!companyView());
+}
+function bindFilters(){
+    $("#query").oninput=e=>{
+        state[companyView()?"directory":"q"]=e.target.value;
+        update(false,false,false);
+    };
+    $("#filters").onchange=e=>{
+        const el=e.target;
+        if(el.name==="city"||el.name==="level"){
+            state[el.name]=Array.from(document.querySelectorAll('input[name="'+el.name+'"]:checked'),x=>x.value);
+            update(false,true);
+        }else if(el.tagName==="SELECT"){
+            state[el.id]=el.value;
+            update();
+        }
+    };
+    $("#expand").onchange=e=>{state.include=e.target.checked;update()};
+    $("#sort").onchange=e=>{state.sort=e.target.value;update()};
+    window.onpopstate=restore;
+    restore();
+    remember(false);
+}
+
 function group(rows){
     const byKey=new Map();
     for(const j of rows){
@@ -51,37 +124,43 @@ function group(rows){
     return [...byKey.values()];
 }
 function render(){
-    page=0;
-    const q=$("#query").value.trim().toLowerCase();
-    const include=$("#expand").checked;
-    $("#todayCount").textContent=jobs.filter(j=>showFit(j,include)&&recent(j.firstSeen,1)).length;
+    page=state.page;
+    chips();
+    const {include,level:levels,city:places}=state;
+    const q=state.q.trim().toLowerCase();
+    document.querySelectorAll("#filters summary").forEach((s,i)=>{
+        const n=[levels,places][i].length;
+        s.textContent=s.dataset.name+(n?" · "+n:"");
+    });
+    const matchesPlace=j=>!places.length||j.cities.some(c=>places.includes(c));
+    const eligible=data.jobs.filter(j=>j.status==="open"&&matchesTier(j.tier,levels)&&
+        (!state.age||recent(j.published,+state.age))&&
+        [companies[j.company].name,j.location,...j.cities,j.title,...j.departments].join(" ").toLowerCase().includes(q));
+    const today=eligible.filter(j=>recent(j.firstSeen,1));
+    $("#todayCount").textContent=group(today.filter(j=>showFit(j,include)&&matchesPlace(j)&&
+        (!state.company||j.company===state.company))).length;
     const totals=new Map();
     for(const j of jobs) if(showFit(j,include)) totals.set(j.company,(totals.get(j.company)||0)+1);
     for(const c of data.companies)c.total=totals.get(c.slug)||0;
     if(companyView()){
         $("#strong-count").textContent=jobs.filter(j=>j.fit==="strong_fit").length;
         $("#extra").textContent="+"+jobs.filter(j=>j.fit==="adjacent").length;
-        visible=data.companies.filter(c=>(c.name+" "+c.source).toLowerCase().includes(q)).sort((a,b)=>b.total-a.total);
+        visible=data.companies.filter(c=>(c.name+" "+c.source).toLowerCase().includes(state.directory.toLowerCase().trim())).sort((a,b)=>b.total-a.total);
 
         return draw();
     }
-    const selected=k=>Array.from(document.querySelectorAll('input[name="'+k+'"]:checked'),e=>e.value);
-    const levels=selected("level"), places=selected("city");
-    document.querySelectorAll("#filters summary").forEach((s,i)=>{
-        const n=[levels,places][i].length;
-        s.textContent=s.dataset.name+(n?" · "+n:"");
-    });
-    const base=data.jobs.filter(j=>
-        j.status==="open" && (tab!=="today" || recent(j.firstSeen,1)) &&
-        matchesTier(j.tier,levels)&&
-        (!$("#age").value||recent(j.published,+$("#age").value))&&
-        [companies[j.company].name,j.location,j.title,...j.departments].join(" ").toLowerCase().includes(q));
+    const base=tab==="today"?today:eligible;
     // Each dropdown uses the other active filters but excludes its own selection.
     const allowed=matchingCompanies(base,include,places);
-    const select=$("#company"), previous=select.value;
+    const select=$("#company"), previous=state.company;
     const choices=data.companies.filter(c=>allowed.has(c.slug)).sort((a,b)=>a.name.localeCompare(b.name));
     select.replaceChildren(new Option("所有公司",""),...choices.map(c=>new Option(c.name,c.slug)));
-    select.value=allowed.has(previous)?previous:"";
+    if(previous&&!allowed.has(previous)){
+        const unavailable=new Option("已选公司无结果",previous);
+        unavailable.disabled=true;
+        select.add(unavailable);
+    }
+    select.value=previous;
     const candidates=base.filter(j=>!select.value||j.company===select.value);
     // Count distinct roles before applying the city filter so multi-selection stays stable.
     const cityInputs=[...document.querySelectorAll('input[name="city"]')];
@@ -122,12 +201,14 @@ function companyRow(c){
     return org(c,c.name,c.category)+'<span>'+esc(c.source||"—")+'</span><span>'+c.total+' 个职位</span>'+pill(c.health)+'<span class="date">'+date(c.fetched)+'</span>';
 }
 function draw(){
-    const size=25, start=page*size;
+    const size=25;
+    page=Math.min(page,Math.max(0,Math.ceil(visible.length/size)-1));
+    const start=page*size;
     $("#count").textContent=visible.length+(companyView()?" 家公司":" 个职位");
     const heads=companyView()?["公司","来源","开放职位","覆盖情况","最近同步"]:["职位 / 公司","地点","职级","匹配度","发布日期"];
     $("#rows").innerHTML=visible.length?'<div class="row head">'+heads.map(h=>'<span>'+h+'</span>').join("")+'</div>'+
         visible.slice(start,start+size).map((v,i)=>'<button class="row" data-index="'+(start+i)+'" '+(companyView()&&!v.total?"disabled":"")+' >'+(companyView()?companyRow(v):jobRow(v))+'<span class="arrow">›</span></button>').join(""):
-        '<div class="empty">没有符合条件的结果。<button id="clear">查看全部职位 →</button></div>';
+        '<div class="empty">当前条件下没有结果。可移除上方条件，或<button id="clear">重置筛选</button></div>';
     $("#pages").innerHTML=visible.length<=size?"":'<button data-page="-1" '+(page?"":"disabled")+'>上一页</button>'+(page+1)+' / '+Math.ceil(visible.length/size)+'<button data-page="1" '+(start+size>=visible.length?"disabled":"")+'>下一页</button>';
 }
 // Rebuild the description with inert text and a small set of formatting tags.
@@ -196,22 +277,21 @@ function start(feed,fallback){
     $("#health").hidden=!warnings.length;
     $("#sync").classList.toggle("warning",!!warnings.length);
     $("#health").innerHTML="<summary>"+"覆盖提醒</summary><div>"+warnings.join(" · ")+"　"+esc(gaps.map(c=>c.name).join("、"))+"　仅展示已确认开放的职位。</div>";
-    setup();
-    $("#expand").onchange=render;
-    $("#query").oninput=render;
-    $("#filters").onchange=$("#sort").onchange=render;
+    bindFilters();
     document.onclick=e=>{
         document.querySelectorAll("#filters details[open]").forEach(d=>{if(!d.contains(e.target))d.open=false});
         const btn=e.target.closest("button"); if(!btn)return;
         const d=btn.dataset;
-        if(d.tab)setup(d.tab);
-        if(btn.id==="reset"){$("#expand").checked=false;setup(tab)}
-        if(btn.id==="clear")setup();
-
-        if(d.page){page+=Number(d.page);draw();$("section").scrollIntoView()}
+        if(d.tab){state.tab=d.tab;update(true)}
+        if(btn.id==="reset"||btn.id==="clear")clearFilters();
+        if(d.page){page+=Number(d.page);draw();remember();$("section").scrollIntoView()}
         if(d.index!==undefined){
             const item=visible[d.index];
-            if(companyView())setup("all",item.slug);else detail(item);
+            if(companyView()){
+                state.tab="all";
+                state.company=item.slug;
+                update(true);
+            }else detail(item);
         }
     };
 }
