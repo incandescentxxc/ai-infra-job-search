@@ -41,5 +41,13 @@
 </section>
 <footer>AI Infra Scout　·　时间按本地时区显示，职位状态以招聘官网为准。</footer>
 </main>
-<dialog><form method="dialog"><button aria-label="关闭">×</button></form><article></article></dialog>
+<dialog aria-labelledby="job-title">
+<div class="reader">
+<button id="prevJob">上一条</button>
+<span id="position" aria-live="polite"></span>
+<button id="nextJob">下一条</button>
+<div id="apply"></div>
+<button id="closeJob" aria-label="关闭" autofocus>×</button>
+</div>
+<article></article></dialog>
 </body></html>
