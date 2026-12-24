@@ -246,3 +246,6 @@ article{padding:24px 28px 46px;overflow-wrap:anywhere}
  #apply{margin:0;grid-row:2;grid-column:1/-1}
  #closeJob{grid-column:4;grid-row:1}
 }
+.mark{position:relative;width:38px;color:#40538a;background:#eef3ff;overflow:hidden;box-shadow:0 0 0 1px #e2e7f0}
+.mark img{position:absolute;inset:0;width:100%;height:100%;padding:5px;object-fit:contain;background:white}
+.employer{display:flex;align-items:center;gap:12px;font-weight:600}

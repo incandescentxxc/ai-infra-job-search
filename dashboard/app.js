@@ -185,9 +185,17 @@ function render(){
     visible=filtered.filter(j=>showFit(j,include)).sort((a,b)=>key==="company"?companies[a.company].name.localeCompare(companies[b.company].name):(Date.parse(b[key])||0)-(Date.parse(a[key])||0));
     draw();
 }
+function companyMark(c){
+    const initials=esc(c.name.slice(0,2).toUpperCase());
+    const ext=["meta","modal"].includes(c.slug)?"jpg":"png";
+    const src="/logos/"+encodeURIComponent(c.slug)+"."+ext;
+    return '<span class="mark" aria-hidden="true">'+initials+'<img alt="" loading="lazy" src="'+src+'"></span>';
+}
+document.addEventListener("error",event=>{
+    if(event.target.matches?.(".mark img"))event.target.remove();
+},true);
 function org(c,title,info){
-    const tone=c.name.charCodeAt(0)*13%360;
-    return '<span class="org"><span class="mark" style="background:hsl('+tone+' 38% 93%);color:hsl('+tone+' 36% 30%)">'+esc(c.name.slice(0,2).toUpperCase())+'</span><span><b>'+esc(title)+'</b><span class="sub">'+esc(info)+'</span></span></span>';
+    return '<span class="org">'+companyMark(c)+'<span><b>'+esc(title)+'</b><span class="sub">'+esc(info)+'</span></span></span>';
 }
 const pill=k=>'<span class="pill '+esc(k)+'">'+esc(label(k))+'</span>';
 function jobRow(j){
@@ -297,7 +305,7 @@ async function detail(j){
     markRead(j);
     const why=j.reason || (j.signals?.length?"标题包含 "+j.signals.join("、"):"");
     const locations=[...new Set(j.links.flatMap(l=>l.cities))].join(" · ")||j.location;
-    $("article").innerHTML='<small>'+esc(companies[j.company].name)+'</small><h2 id="job-title">'+esc(j.title)+'</h2>'+
+    $("article").innerHTML='<div class="employer">'+companyMark(companies[j.company])+esc(companies[j.company].name)+'</div><h2 id="job-title">'+esc(j.title)+'</h2>'+
         '<div class="meta">'+esc(locations)+' · '+esc(j.tier)+'</div>'+
         '<div class="times">发布于 '+date(j.published)+'　首次发现 '+date(j.firstSeen)+'</div>'+
         (why?'<details class="why"><summary>匹配依据</summary><p>'+esc(why)+'</p></details>':"")+
