@@ -11,7 +11,7 @@ import time
 from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 
-from jev_experiment import CACHE, ROOT, STATE, LABELS, cohorts
+from jev_experiment import CACHE, ROOT, STATE, LABELS, PRODUCT_REVIEW, cohorts
 
 OUTPUT = STATE / "luna"
 SCHEMA = {
@@ -30,6 +30,17 @@ If the description lacks sufficient evidence, select needs_review. Give one brie
 Chinese and one exact continuous quote of at most 25 words from the description as evidence.
 Use an empty quote for needs_review if necessary. Label definitions:
 """ + json.dumps(LABELS)
+
+
+PRODUCT_GUIDANCE = """
+For this role, distinguish the organization's platforms from what the hire will build.
+Quote the candidate's own duties, not a team overview or a list of skills.
+Product experiences, internal tools, dashboards, application workflows, and supporting
+APIs for platform users are excluded, even within an ML infrastructure organization.
+A full-stack title alone is not disqualifying. Only label strong_fit if concrete
+duties primarily involve building the underlying ML systems themselves. Use adjacent
+for actual general-purpose infrastructure, not applications consuming it.
+"""
 
 
 def get_key():
@@ -53,8 +64,9 @@ def sample(groups=None, predictions=CACHE / "predictions.json", controls=30):
     rng.shuffle(selected)
     for row in selected:
         state = states[row["company"], row["id"]]
+        guidance = PRODUCT_GUIDANCE if PRODUCT_REVIEW in row["review_flags"] else ""
         request = dict(model="gpt-6-luna", store=False, reasoning={"effort": "none"},
-                       instructions=INSTRUCTIONS, input=json.dumps(state, ensure_ascii=False),
+                       instructions=INSTRUCTIONS + guidance, input=json.dumps(state, ensure_ascii=False),
                        text={"format": dict(type="json_schema", name="role_fit", strict=True, schema=SCHEMA)})
         body = json.dumps(request, ensure_ascii=False).encode()
         path = OUTPUT / (hashlib.sha256(body).hexdigest() + ".json")

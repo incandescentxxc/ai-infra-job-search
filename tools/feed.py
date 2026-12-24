@@ -62,7 +62,7 @@ def record(company, raw, snapshot, prediction, review):
         fit = "needs_review"
     elif flags and not luna:
         fit = "needs_review"
-    elif "短 JD" in flags and not (luna and luna["verified"]):
+    elif ("短 JD" in flags or jev.PRODUCT_REVIEW in flags) and not (luna and luna["verified"]):
         fit = "needs_review"
     if fit == "excluded":
         return None

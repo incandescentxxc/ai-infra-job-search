@@ -53,3 +53,7 @@ python3 -B tools/evaluate.py score scrape_state/phase2/review/test-v1/gold.jsonl
 ## 日常更新
 
 启用 [本地同步](ARCHITECTURE.md#增量收件) 后无需手动抓取和 prepare。查看标注页上次同步时间，新增会提示刷新。停机后会补收缺失批次。手动补收命令为 `python3 -B tools/review_sync.py sync`。自动导入只扩充未标注候选，不能代替人工生成真值。
+
+## 产品工程误判回归
+
+Meta Ads Infra and Ranking 的 Full Stack 岗位是已知误推。团队介绍提到训练与推理，但岗位交付的是面向工程用户的产品体验和工作流。Jev 置信度 0.73，旧规则没有触发复核。定向回放中，Luna 判断为排除，同组织 Backend (Technical Leadership) 对照组仍为高匹配。此例用于开发回归，不作为独立盲测的证据。

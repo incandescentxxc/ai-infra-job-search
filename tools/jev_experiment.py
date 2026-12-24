@@ -109,9 +109,17 @@ def classify(body, key):
             time.sleep(int(wait) if wait.isdigit() else 2 ** attempt)
 
 
+PRODUCT_REVIEW = "核对产品工程与底层平台职责"
+
+
 def review_flags(state, answer):
     flags = []
     title = state["title"]
+    if answer["choice"] in {"strong_fit", "adjacent"} and (
+        re.search(r"\b(full[ -]?stack|product engineer(?:ing)?)\b", title, re.I)
+        or re.search(r"\bas an? (?:senior |staff )?product engineer(?:ing)?\b", state["description"], re.I)
+    ):
+        flags.append(PRODUCT_REVIEW)
     if answer["choice"] == "needs_review":
         flags.append("模型待复核")
     if len(state["description"]) < 800:
