@@ -128,7 +128,7 @@ nav b:empty{display:none}
 .hero h1{font:700 80px/1 "Helvetica Neue",Arial,sans-serif;letter-spacing:-5px;margin:35px 0 16px}
 .hero em{font-style:normal;font-weight:400;letter-spacing:-4px}
 #summary{font-size:14px;text-shadow:0 1px 3px #2159bb}
-.sat{position:absolute;right:45%;top:152px;width:88px;transform:rotate(19deg)}
+.sat{overflow:visible;pointer-events:none;position:absolute;right:45%;top:152px;width:88px;transform:rotate(19deg)}
 .status{margin-left:auto;display:flex;align-items:center;gap:12px}
 #sync{color:white}
 #sync:before{background:#97ffd3}
@@ -155,8 +155,9 @@ select{appearance:none;padding-right:28px;background:white url("data:image/svg+x
 .pop:has(.city-search){max-height:min(340px,52dvh)}
 #pages{margin:0;padding:14px}
 @media(max-width:1220px){.hero h1{font-size:6.2vw}}
-@media(max-width:1000px){.sat{display:none}.hero h1{font-size:6.4vw;letter-spacing:-.055em}.bar{gap:14px}nav{gap:14px}}
+@media(max-width:1000px){.sat{width:72px;top:140px}.hero h1{font-size:6.4vw;letter-spacing:-.055em}.bar{gap:14px}nav{gap:14px}}
 @media(max-width:739px){
+ .sat{top:155px;right:1%;width:min(15vw,56px)}
  header{height:320px}.bar{height:56px;gap:12px;flex-wrap:nowrap}.bar svg{width:28px}
  nav{width:auto;order:0;height:auto;gap:14px;font-size:13px}
  .status{position:absolute;top:56px;right:0;gap:6px}
