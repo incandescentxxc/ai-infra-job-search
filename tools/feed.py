@@ -6,7 +6,7 @@ import re
 from urllib.parse import urlsplit
 
 from daily import DAILY, STATE, catalog, jev
-from phase2 import ROOT, normalize
+from phase2 import normalize
 
 OUTPUT = DAILY / "feed.json"
 LEVELS = [
@@ -93,14 +93,6 @@ def reconcile(old, current, timestamp, complete, active_ids):
     return list(jobs.values())
 
 
-def ko_fi_handle(path=ROOT / ".github" / "FUNDING.yml"):
-    """Accept a single plain Ko-fi handle, never a URL or arbitrary YAML."""
-    if not path.is_file():
-        return None
-    handles = re.findall(r"^ko_fi:[ \t]*([a-zA-Z0-9_-]{1,64})[ \t]*$", path.read_text(), re.M)
-    return handles[0] if len(handles) == 1 else None
-
-
 def export():
     previous = json.loads(OUTPUT.read_text()) if OUTPUT.exists() else {}
     previous_companies = {c["slug"]: c for c in previous.get("companies", [])}
@@ -163,8 +155,6 @@ def export():
             job["status"] = "unverified"
     feed = dict(pending=pending, updated=datetime.now(timezone.utc).isoformat(), companies=companies, jobs=jobs,
                 discoveryErrors=found.get("errors", []), discovered=len(found.get("candidates", [])))
-    if handle := ko_fi_handle():
-        feed["koFi"] = handle
     temp = OUTPUT.with_suffix(".tmp")
     temp.write_text(json.dumps(feed, ensure_ascii=False, separators=(",", ":")))
     temp.replace(OUTPUT)

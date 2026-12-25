@@ -18,10 +18,12 @@ test("dynamic UI keys resolve and unknown values pass through",()=>{
     assert.equal(tr("职级未注明"),"Unspecified");
 });
 
-test("sponsorship stays hidden without a valid Ko-fi handle",()=>{
-    const getURL=vm.runInNewContext(source.slice(source.indexOf("function sponsorURL"),source.indexOf("function start("))+"\nsponsorURL");
-    assert.match(html,/<a id="sponsor" hidden/);
-    for(const value of [undefined,null,{},[],true,"","//outside","user?ref=1","https://example.org"])
-        assert.equal(getURL(value),null);
-    assert.equal(getURL("test_account1"),"https://ko-fi.com/test_account1");
+test("the community footer links to GitHub without a payment option",()=>{
+    const footer=html.match(/<footer>([\s\S]*?)<\/footer>/)[1];
+    assert.match(footer, /class="star" href="https:\/\/github\.com\/incandescentxxc\/ai-infra-job-search"/);
+    assert.match(footer, /class="contribute"/);
+    assert.doesNotMatch(footer+source,/ko-fi\.com|sponsorURL|feed\.koFi/i);
+    const copy=footer.match(/class="star"[^>]*>([\s\S]*?)<\/a>/)[1];
+    const english=copy.split(/<[^>]*>/).map(s=>s.trim()).filter(Boolean).map(s=>dictionary[s]).join(" ");
+    assert.equal(english,"Enjoying AI Infra Scout? Give us a ⭐ on GitHub!");
 });
