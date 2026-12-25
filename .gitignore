@@ -6,3 +6,27 @@ __pycache__/
 scrape_state/
 prep-briefs/
 .env.local
+
+# Local credentials, personal review data and build artifacts
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+!tools/review-recipient.pem
+*.p12
+*.pfx
+*.sqlite*
+*.db
+*.db-*
+*.log
+*.local.*
+.claude/settings.local.json
+.vercel/
+.openai/
+worker/
+dist/
+feed.json
+boards.json
+labels.json
+registry.json
