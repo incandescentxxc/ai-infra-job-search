@@ -17,3 +17,11 @@ test("dynamic UI keys resolve and unknown values pass through",()=>{
     assert.equal(tr("Mountain View"),"Mountain View");
     assert.equal(tr("职级未注明"),"Unspecified");
 });
+
+test("sponsorship stays hidden without a valid Ko-fi handle",()=>{
+    const getURL=vm.runInNewContext(source.slice(source.indexOf("function sponsorURL"),source.indexOf("function start("))+"\nsponsorURL");
+    assert.match(html,/<a id="sponsor" hidden/);
+    for(const value of [undefined,null,{},[],true,"","//outside","user?ref=1","https://example.org"])
+        assert.equal(getURL(value),null);
+    assert.equal(getURL("test_account1"),"https://ko-fi.com/test_account1");
+});

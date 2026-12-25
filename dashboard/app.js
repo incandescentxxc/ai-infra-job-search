@@ -5,6 +5,7 @@ const languageKey="ai-infra-scout.language";
 let english=false, snapshotMode=false;
 try{english=localStorage.getItem(languageKey)==="en"}catch{}
 const translations={
+    "想赞助开发者一些 Token？": "Want to treat the developer to some tokens?",
     "想参与开发或提供反馈？": "Want to contribute or provide feedback?",
     "推荐公司或反馈岗位错判 ↗": "Suggest a company or report a mismatch ↗",
     "我们先从美国在招职位中按部门和标题初筛，大公司再补充技术关键词搜索。读职位描述时，先看团队要交付什么、你负责哪一部分，再看技术要求。公司背景只辅助判断边界情况。管理岗看所带团队，职级不影响匹配度。": "We shortlist open US roles by department and title, adding technical keyword searches at large employers. We look first at what the team builds and what you would own, then at required skills. Company focus helps resolve borderline cases. For managers, we assess the team they lead. Seniority does not affect fit.",
@@ -533,7 +534,16 @@ async function detail(j){
         body.querySelector("button").onclick=()=>detail(j);
     }
 }
+function sponsorURL(handle){
+    return typeof handle==="string" && /^[A-Za-z0-9_-]{1,64}$/.test(handle)
+        ? "https://ko-fi.com/"+handle : null;
+}
+
 function start(feed,fallback){
+    const sponsor=$("#sponsor"), supportURL=sponsorURL(feed.koFi);
+    sponsor.hidden=!supportURL;
+    if(supportURL)sponsor.href=supportURL;
+    else sponsor.removeAttribute("href");
     snapshotMode=fallback;
     data=feed;
     data.jobs=data.jobs.filter(j=>showFit(j,true));
