@@ -95,7 +95,6 @@ const translations={
     "部分公司发现查询失败": "Some company searches failed",
     "覆盖提醒": "Coverage",
     "仅展示已确认开放的职位。": "Only confirmed openings are shown.",
-    "暂时无法检查更新，仍显示上一次的数据。": "Could not check for updates. Showing previous data.",
     "数据加载失败，请刷新重试。": "Could not load data. Refresh to retry.",
     "无法读取数据，请刷新重试。": "Data unavailable. Refresh to retry.",
     "职级未注明": "Unspecified",
@@ -555,9 +554,8 @@ function showStatus(fallback){
     $("#sync").textContent=(fallback?tr("离线快照 "):tr("更新于 "))+new Date(data.updated).toLocaleString(document.documentElement.lang,{month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit"});
     const gaps=data.companies.filter(c=>["failed","unverified"].includes(c.health));
     const warnings=[fallback&&tr("无法读取云端，已加载部署快照"),!recent(data.updated,1.5)&&tr("数据超过 36 小时未更新"),gaps.length&&(english?gaps.length+" unverified sources":gaps.length+" 家来源未确认"),data.pending&&(english?data.pending+" pending":data.pending+" 条待精筛"),data.discoveryErrors.length&&tr("部分公司发现查询失败")].filter(Boolean);
-    const urgent=warnings.filter(w=>w===tr("无法读取云端，已加载部署快照")||w===tr("数据超过 36 小时未更新"));
-    $("#alert").hidden=!urgent.length;
-    $("#alert").textContent=urgent.join(" · ");
+    $("#alert").hidden=recent(data.updated,1.5);
+    $("#alert").textContent=$("#alert").hidden?"":tr("数据超过 36 小时未更新");
     $("#health").hidden=!warnings.length;
     $("#sync").classList.toggle("warning",!!warnings.length);
     $("#health").innerHTML="<summary>"+tr("覆盖提醒")+"</summary><div>"+warnings.join(" · ")+"　"+esc(gaps.map(c=>c.name).join(english?", ":"、"))+"　"+tr("仅展示已确认开放的职位。")+"</div>";
@@ -575,22 +573,22 @@ function bindActions(){
     };
     bindReader();
     $("#refresh").onclick=()=>location.reload();
-    let lastCheck=0;
-    document.onvisibilitychange=async()=>{
-        if(document.hidden||Date.now()-lastCheck<60000)return;
+    const interval=30*60*1000;
+    const versionURL=new URL("version.json",url).href;
+    let lastCheck=Date.now();
+    async function checkVersion(){
+        if(document.hidden||Date.now()-lastCheck<interval)return;
         lastCheck=Date.now();
-        if(!recent(data.updated,1.5)){
-            $("#alert").hidden=false;
-            $("#alert").textContent=tr("数据超过 36 小时未更新");
-        }
+        showStatus(snapshotMode);
         try{
-            const latest=await read(url);
-            if(Date.parse(latest.updated)>Date.parse(data.updated)||fallback)$("#refresh").hidden=false;
+            const latest=await read(versionURL);
+            if(Date.parse(latest.updated)>Date.parse(data.updated))$("#refresh").hidden=false;
         }catch{
-            $("#alert").hidden=false;
-            $("#alert").textContent=tr("暂时无法检查更新，仍显示上一次的数据。");
+            // Retry on the next scheduled check. The displayed feed's age drives warnings.
         }
-    };
+    }
+    document.onvisibilitychange=checkVersion;
+    setInterval(checkVersion,interval);
     document.onclick=e=>{
         document.querySelectorAll("#filters details[open]").forEach(d=>{if(!d.contains(e.target))d.open=false});
         const btn=e.target.closest("button"); if(!btn)return;

@@ -158,6 +158,7 @@ def export():
     temp = OUTPUT.with_suffix(".tmp")
     temp.write_text(json.dumps(feed, ensure_ascii=False, separators=(",", ":")))
     temp.replace(OUTPUT)
+    OUTPUT.with_name("version.json").write_text(json.dumps({"updated": feed["updated"]}) + "\n")
     print(len(companies), "companies,", len(jobs), "job records")
 
 
