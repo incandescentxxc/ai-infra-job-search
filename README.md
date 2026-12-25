@@ -1,56 +1,90 @@
-# AI Infra Job Search
+# AI Infra Scout
 
-A purpose-built job-search tool for **AI infrastructure, LLM infrastructure, and LLM inference/serving roles**. Unlike a generic job scraper, this repo treats a growing, curated **company track-list** as a first-class object: it's built to search a known set of AI-infra-relevant employers thoroughly and to grow that list over time, rather than to search the whole job market broadly.
+**A job board that gets AI Infra.** Find US engineering roles building training systems, inference engines and the software that makes GPUs useful.
 
-## What this does
+[Browse jobs](https://aiinfrajobs.work/) · [Suggest a company or report a mismatch](https://github.com/incandescentxxc/ai-infra-job-search/issues/new/choose) · [Contribute](CONTRIBUTING.md)
 
-- Maintains a company track-list (`company-tracker/companies.md` for humans, `company-tracker/track_list.json` for the agent) of employers known to hire AI/LLM infra talent.
-- Searches each tracked company's open roles via portal CLIs (LinkedIn, freehire.me) or direct ATS APIs (Greenhouse, Ashby).
-- Classifies roles against an AI/LLM-infra-specific rubric: distinguishes genuine infra/inference/serving roles from adjacent-but-different roles (product engineering, security engineering, forward-deployed/customer-facing roles, and research-scientist roles) - by reading the actual job description, not just the title.
-- Batch-scores newly found roles so a human can triage a shortlist instead of reading every posting.
-- Aggregates prep signal across all high-fit postings: technical and soft skills reframed as what to prepare (not a relabeled requirements list), frequency stats ("N of M high-fit JDs mention X"), and named open-source projects/papers/techniques worth reading or building toward for interviews and project experience.
+The board opens with **Strong Fit** roles. Turn on **Include adjacent** to explore transferable systems work. Search by keyword and filter by company, city, level or posting date. Open a role to read the original job description and follow the employer's application link. The interface is available in English and Chinese.
 
-## What this does NOT do (yet, by design)
+## What counts as AI infrastructure?
 
-- No candidate-specific fit scoring, CV tailoring, or cover letters - this is a market-mapping tool, not a personal application assistant.
-- No open-ended "find AI infra companies not on the list" discovery - the track-list is curated and grown deliberately, not auto-expanded.
+The first question is **what will this person or their team actually build?** A role implementing a GPU scheduler for training clusters can qualify even if its title just says “Software Engineer.” A full-stack role building an ads dashboard does not qualify just because its employer runs large AI clusters.
 
-## Repo structure
+| Example responsibility | Classification | Why |
+| --- | --- | --- |
+| Build distributed training, inference autoscaling or model serving engines | Strong Fit | Direct responsibility for training or serving |
+| Develop ML compilers, framework internals, GPU kernels or AI workload performance models | Strong Fit | Improves model execution directly |
+| Build a general Kubernetes scheduler, OS runtime, GPU network or high-throughput storage path | Adjacent | Closely transferable systems skills |
+| Train ranking models or run ML infrastructure dedicated to ads, search or recommendations | Adjacent | Specialized in a particular application domain |
+| Build a product UI, call a model API or administer cloud accounts | Excluded | No concrete ownership of the underlying ML systems |
 
-- `company-tracker/companies.md` - human-editable list of tracked companies + careers page URLs + a one-line note each. Keep this light and skimmable.
-- `company-tracker/track_list.json` - machine state per company: ATS/portal used, resolution slug, status, when added and why, when last scraped. The agent reads and updates this; humans mostly edit `companies.md` and let the agent reconcile.
-- `.agents/skills/` - portal search CLIs (`linkedin-search`, `freehire-search`), zero-dependency, run via `bun`.
-- `.claude/skills/` - `ai-infra-role-classifier` (the fit rubric), `jd-insights-extractor` (per-JD prep-signal extraction schema), `web-research` (retrieval + ghost-job playbook).
-- `.claude/commands/` - `/add-portal` (scaffold a new portal CLI), `/search-roles` (search the track-list, filter, and classify against the AI-infra rubric - the single entry point for finding roles), `/summarize-roles` (aggregate prep signal across all high-fit roles found so far).
-- `prep-briefs/` - dated, regeneratable HTML snapshot reports from `/summarize-roles` - local only (gitignored), like `scrape_state/`; regenerate as needed rather than syncing across machines.
-- `tools/` - `robots_check.py` (compliance gate for the browser-header retry), `lint_skills.py` (skill/command file linter).
+Technical requirements support the decision. Company focus helps resolve borderline work, such as storage at a GPU cloud provider. Managers are assessed by their team's work. Research engineering can qualify when it directly advances training or inference. Seniority is a display filter.
 
-## How to Use
+### How V7 decides
 
-### 1. The company track-list (`companies.md`)
+A single Jev request asks two questions about the same job description. **Q1** asks whether the work directly builds core training or inference systems. **Q2** asks whether the role belongs in the broader list, including both core and adjacent positions.
 
-`company-tracker/companies.md` is the human-editable list of companies to search - just name, careers page, and a one-line note. To track a new company, add a row. To stop tracking one, delete its row (or move it under "Paused" to keep a record of why without deleting).
+| Q1 | Q2 | Result | Where it appears |
+| --- | --- | --- | --- |
+| Yes | Yes | Strong Fit | Default list |
+| No | Yes | Adjacent | Expanded list |
+| No | No | Excluded | Hidden |
+| Yes | No | Needs review | Hidden until resolved |
 
-You don't need to know the company's ATS, ID, or anything technical - the agent resolves that automatically into `company-tracker/track_list.json` the next time `/search-roles` runs, and keeps it updated (last-scraped date, portal quirks, ghost-link warnings) from then on. `companies.md` is the only file you should need to hand-edit day to day.
+Read the [exact prompt](tools/jev_v7.json), [decision table in Python](tools/v7.py) and [screening notes](SCREENING.md). Classification can be wrong. Confirm the responsibilities, location and availability on the employer's site.
 
-### 2. The skills in this repo
+## Architecture
 
-- **`/search-roles [company | all | health]`** - the main entry point. Searches the tracked companies (or one named company), filters obvious noise, reads the full job description of everything else, and classifies it against the AI/LLM-infra rubric. Only returns roles with a real verdict (`strong_fit` or `adjacent`) - never a bare title list.
-  - `/search-roles fireworks` - search one tracked company (matches by name substring)
-  - `/search-roles all` - search every active company on the track-list
-  - `/search-roles health` - check whether the portal CLIs are still working, without doing a full search
-- **`/add-portal`** - scaffold a new portal search CLI when a company can't be resolved through freehire, LinkedIn, or a direct Greenhouse/Ashby API call. Investigates the target site, generates a CLI following this repo's portal-skill contract, and test-runs it against a live query before registering it.
-- **`/summarize-roles [company | --include-adjacent]`** - once `/search-roles` has found some `strong_fit` roles, this reads their full JDs and aggregates prep signal across all of them: technical and soft skills framed as what to prepare (not a relabeled requirements list), frequency stats ("N of M high-fit JDs mention X"), and named open-source projects/papers/techniques worth reading or building toward. Writes a dated HTML report to `prep-briefs/`, viewable directly in a browser.
+```mermaid
+flowchart TD
+    A[Company catalog] --> C[Collect postings]
+    B[Freehire discovery] --> D[Verify new employers]
+    D --> C
+    C --> E[US eligibility and engineering filters]
+    E --> F{Cached V7 decision?}
+    F -->|No| G[Jev answers Q1 and Q2]
+    F -->|Yes| H[Reconcile job status]
+    G --> H
+    H --> I[dashboard-data branch]
+    I --> J[Job board]
+    J -->|Open a role| K[Worker fetches original JD]
+```
 
-## Contributions Welcome
+1. **Discover.** [Daily collection](tools/daily.py) combines [seed companies](company-tracker/track_list.json), the [catalog](company-tracker/phase2.json) and verified additions. Freehire searches recent US postings for inference, GPU infrastructure, distributed training and vLLM. [Enrollment](tools/enrollment.py) checks candidates before adding employers to ongoing tracking.
+2. **Collect and shortlist.** [Collection](tools/phase2.py) reads Ashby, Greenhouse and Freehire listings, then checks US location, department and title. [Screening](tools/screening.py) retains engineering departments or technical titles. Large employers also get a targeted route using title and description signals such as CUDA kernels or model parallelism.
+3. **Classify and cache.** The request contains company, company type, title, department and cleaned JD. Identical requests reuse the [cached result](tools/model_cache.py). Changing the prompt or job content changes the cache key. The production path uses Jev alone. Luna files document earlier experiments.
+4. **Publish.** [Feed reconciliation](tools/feed.py) tracks first discovery, changes and availability. The [dashboard](dashboard/) shows confirmed openings and groups duplicate locations. The [Worker](dashboard/worker.mjs) retrieves the original description on demand. A partial source or an interrupted refresh can leave gaps.
+5. **Refresh.** [GitHub Actions](.github/workflows/dashboard.yml) schedules a daily run at 12:17 UTC. The normal budget is 500 new requests per run. The optional manual backfill allows up to 10,000. [Run history](https://github.com/incandescentxxc/ai-infra-job-search/blob/dashboard-data/RUNS.md) records coverage, pending work and estimated costs.
 
-The company track-list is the main thing this repo gets better by growing. If you know of a company hiring for AI infrastructure, LLM infrastructure, or LLM inference/serving roles that isn't in `company-tracker/companies.md` yet, add it - that file is intentionally kept light (name, careers page, one-line note) so contributing a company is a one-line PR, not a research project. `/search-roles` reconciles the richer `track_list.json` metadata (ATS, portal resolution, scrape history) automatically on its next run.
+## Run locally
 
-Also welcome:
-- New portal skills via `/add-portal`, especially for ATS platforms not yet covered (Lever, Workday, etc.) or company-specific career pages that need bespoke handling.
-- Refinements to `.claude/skills/ai-infra-role-classifier/SKILL.md`'s calibration table - if you find a posting that the rubric misclassifies, add it as a new calibration example with the reasoning, the same way the existing examples are recorded.
-- Fixes to portal-specific quirks recorded in `company-tracker/track_list.json` (e.g. an ATS migration that makes a portal's cached URLs go stale) - these notes are what keep `/search-roles` from repeating mistakes.
+To explore the UI with the public job feed, use Python 3 from the repository root. No API key, build or package install is required.
 
-## Acknowledgements
+```sh
+git clone https://github.com/incandescentxxc/ai-infra-job-search.git
+cd ai-infra-job-search
+python3 -m http.server 8000 --bind 127.0.0.1 --directory dashboard
+```
 
-Adapted from [ai-job-search](https://github.com/MadsLorentzen/ai-job-search). Thanks to the authors of ai-job-search.
+Open [localhost:8000](http://127.0.0.1:8000). This static preview needs internet access for the public feed. It supports search and filters. The original JD endpoint requires the deployed Worker. Use the [live board](https://aiinfrajobs.work/) to test it.
+
+Run the tests on macOS or Linux with Python 3.11+ and Node.js 20+.
+
+```sh
+python3 -B -m unittest discover -s tests
+node --test tests/*.test.cjs
+```
+
+Running your own pipeline is optional. It uses a separate data branch, a private review setup and a billable Typesafe API key. Read [architecture notes](ARCHITECTURE.md) and [security guidance](SECURITY.md) before enabling any scheduled jobs in a fork.
+
+## How to contribute
+
+- **Found a missing company?** Share its careers page and one relevant US posting.
+- **Found a bad match?** Include the public job URL, expected classification and the responsibility that led you there.
+- **Have a code change?** Start with the [contributor guide](CONTRIBUTING.md) and send a focused PR with a test or screenshot.
+
+[Open an issue](https://github.com/incandescentxxc/ai-infra-job-search/issues/new/choose) for public feedback. Keep personal information and security reports out of public issues.
+
+## Credits
+
+Adapted from [Mads Lorentzen's ai-job-search](https://github.com/MadsLorentzen/ai-job-search). See [third-party notices](THIRD_PARTY_NOTICES.md). Company logos and employer postings belong to their respective owners.
