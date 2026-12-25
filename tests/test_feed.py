@@ -1,12 +1,24 @@
 from pathlib import Path
 import sys
+from tempfile import TemporaryDirectory
 import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
-from feed import attributes, fingerprint, reconcile, safe_url
+from feed import ko_fi_handle, attributes, fingerprint, reconcile, safe_url
 
 
 class FeedTests(unittest.TestCase):
+    def test_funding_is_optional_and_only_accepts_one_handle(self):
+        with TemporaryDirectory() as directory:
+            path = Path(directory) / "FUNDING.yml"
+            self.assertIsNone(ko_fi_handle(path))
+            for value in ["", "# ko_fi: test", "ko_fi: https://example.org",
+                          "ko_fi: ../other", "ko_fi: test\nko_fi: other"]:
+                path.write_text(value)
+                self.assertIsNone(ko_fi_handle(path))
+            path.write_text("ko_fi: test_account1\n")
+            self.assertEqual(ko_fi_handle(path), "test_account1")
+
     def test_lifecycle(self):
         record = {"id": "a"}
         first = reconcile([], [record], "day1", True, {"a"})

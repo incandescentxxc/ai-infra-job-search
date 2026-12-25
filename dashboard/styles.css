@@ -294,3 +294,4 @@ article{padding:0 var(--gutter) 70px;overflow-wrap:anywhere}
  #community svg{width:16px}
  footer>span{display:block;padding:0 14px;text-wrap:balance}
 }
+#community a[hidden]{display:none}
