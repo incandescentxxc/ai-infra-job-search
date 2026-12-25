@@ -282,3 +282,15 @@ article{padding:0 var(--gutter) 70px;overflow-wrap:anywhere}
  html:lang(en) #filters select{max-width:none}
  html:lang(en) #filters summary,html:lang(en) #filters select{padding-inline:10px}
 }
+
+#community{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:4px 24px;margin:0 12px 10px}
+#community a{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;font-size:14px;color:var(--ink);text-decoration:none}
+#community svg{width:19px;height:19px;color:var(--mint);flex:none}
+#community b{color:var(--mint);white-space:nowrap}
+#community a:is(:hover,:focus-visible) b{text-decoration:underline;text-underline-offset:4px}
+#community a:focus-visible{outline:2px solid var(--mint);outline-offset:3px;border-radius:4px}
+@media(max-width:480px){
+ #community a{font-size:13px;gap:5px;flex-wrap:wrap}
+ #community svg{width:16px}
+ footer>span{display:block;padding:0 14px;text-wrap:balance}
+}
