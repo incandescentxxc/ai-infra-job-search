@@ -35,7 +35,8 @@
 <div><p>我们先从美国在招职位中按部门和标题初筛，大公司再补充技术关键词搜索。读职位描述时，先看团队要交付什么、你负责哪一部分，再看技术要求。公司背景只辅助判断边界情况。管理岗看所带团队，职级不影响匹配度。</p>
 <p><b>高匹配 · Strong Fit</b>　直接建设训练或推理系统，例如分布式训练、模型服务引擎、ML 编译器、GPU 算子、AI 工作负载性能建模，或训练与推理专用的加速器调度。默认只显示这类职位。</p>
 <p><b>相关职位 · Adjacent</b>　打开开关后，还会看到技术可迁移的岗位，例如操作系统、通用 Kubernetes、GPU 网络、高性能存储、智能体平台和后训练工具。搜广推的模型工程与专用 ML 基础设施也归在这里。服务多个业务的通用推理引擎仍可算高匹配。</p>
-<p><b>哪些不会展示？</b>　普通业务后端、产品界面、日常运维、只调用模型 API 或没有工程实现的纯研究。仅在技能栏提到 GPU 不够。我们分别判断是否直接建设核心系统、是否值得纳入扩展列表。两项判断矛盾、尚未完成精筛或未确认开放的岗位暂不展示。</p></div>
+<p><b>哪些不会展示？</b>　普通业务后端、产品界面、日常运维、只调用模型 API 或没有工程实现的纯研究。仅在技能栏提到 GPU 不够。我们分别判断是否直接建设核心系统、是否值得纳入扩展列表。两项判断矛盾、尚未完成精筛或未确认开放的岗位暂不展示。</p>
+<p><a href="https://github.com/incandescentxxc/ai-infra-job-search/issues/new/choose" target="_blank" rel="noopener noreferrer">推荐公司或反馈岗位错判 ↗</a></p></div>
 </details></div>
 <section>
 <div class="sticky"><div class="tools">
@@ -46,7 +47,16 @@
 <div id="chips"></div><button id="refresh" hidden>有新数据，点击更新</button><div class="caption"><b id="count" aria-live="polite">正在读取职位…</b><button hidden id="publishedToday"></button><select id="sort" aria-label="排序"><option value="published">最近发布</option><option value="firstSeen">最近发现</option><option value="company">公司名称</option></select></div>
 </div><div id="rows"></div><div id="pages"></div>
 </section>
-<footer>AI Infra Scout　·　时间按本地时区显示，职位状态以招聘官网为准。</footer>
+<footer>
+<div id="community">
+  <a class="contribute" href="https://github.com/incandescentxxc/ai-infra-job-search" target="_blank" rel="noopener noreferrer">
+    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M7 6l-6 6 6 6m10-12 6 6-6 6M14 3l-4 18"/></svg>
+    <span>想参与开发或提供反馈？</span>
+    <b>GitHub ↗</b>
+  </a>
+</div>
+<span>AI Infra Scout　·　时间按本地时区显示，职位状态以招聘官网为准。</span>
+</footer>
 </main>
 <dialog aria-labelledby="job-title">
 <div class="reader">
