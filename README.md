@@ -85,6 +85,8 @@ Running your own pipeline is optional. It uses a separate data branch, a private
 
 [Open an issue](https://github.com/incandescentxxc/ai-infra-job-search/issues/new/choose) for public feedback. Keep personal information and security reports out of public issues.
 
-## Credits
+## License and credits
+
+Project code is available under the [MIT License](LICENSE). Keep the copyright and permission notices when redistributing it.
 
 Adapted from [Mads Lorentzen's ai-job-search](https://github.com/MadsLorentzen/ai-job-search). See [third-party notices](THIRD_PARTY_NOTICES.md). Company logos and employer postings belong to their respective owners.
