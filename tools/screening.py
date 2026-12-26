@@ -164,7 +164,8 @@ def run(groups, limit, output=CACHE, *, interpret=interpret_v7, version="v7"):
                 tokens += result["usage"]["input_tokens"]
                 billed.add(path)
             review.append(dict(version=version, group=group, company=name, id=row["id"], title=row["title"],
-                               url=row["url"], role_id=dict(row).get("role_id"), answer=answer, review_flags=flags, manual_label=None))
+                               url=row["url"], role_id=dict(row).get("role_id"),
+                               primary_source=dict(row).get("primary_source", True), answer=answer, review_flags=flags, manual_label=None))
         report.append(f"| {group} | {sum(counts.values())}/{len(records)} | {counts['strong_fit']} | "
                       f"{counts['adjacent']} | {counts['excluded']} | {counts['needs_review']} | "
                       f"{tokens} | {tokens * PRICE:.6f} |")
