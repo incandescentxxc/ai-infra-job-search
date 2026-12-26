@@ -6,22 +6,13 @@ import json
 from urllib.parse import urlencode
 
 import enrollment
+import source_map
 import job_groups
 import screening as jev
 import v7
 from phase2 import CATALOG, ROOT, STATE, build, fetch, request
 
 DAILY = STATE / "daily"
-ASHBY = {
-    "openai": "openai", "anysphere": "cursor", "fireworks-ai": "fireworks",
-    "baseten": "baseten", "modal": "modal", "anyscale": "anyscale", "sail": "sail",
-    "perplexity": "perplexity", "primeintellect": "PrimeIntellect", "lambda": "lambda",
-    "datology": "datologyai", "runpod": "runpod", "modular": "modular",
-}
-GREENHOUSE = {
-    "anthropic": "anthropic", "databricks": "databricks", "together-ai": "togetherai",
-    "nebius": "nebius", "xai": "spacex",
-}
 LARGE = {"aws", "google", "meta", "nvidia", "redhat", "databricks", "openai", "anthropic", "xai"}
 ALIASES = {"redhat": "red-hat", "aws": "amazon", "datology": "datologyai", "anysphere": "cursor"}
 
@@ -34,9 +25,6 @@ def catalog():
             continue
         company = dict(slug=slug, name=seed["name"], category="Seed", large_company=slug in LARGE,
                        careers=seed["careers_url"], freehire=ALIASES.get(slug, slug))
-        for source, boards in (("ashby", ASHBY), ("greenhouse", GREENHOUSE)):
-            if slug in boards:
-                company[source] = boards[slug]
         if slug == "xai":
             company.update(name="xAI / SpaceXSI", greenhouse_program="SpaceXSI",
                            careers="https://job-boards.greenhouse.io/spacex")
@@ -46,8 +34,11 @@ def catalog():
     if len({c["slug"] for c in companies}) != len(companies):
         raise ValueError("Duplicate company slug")
     for c in companies:
+        source_map.configure(c)
         c["company_type"] = v7.TYPES.get(c["slug"], "unknown")
-    companies += enrollment.tracked(companies)
+    for item in enrollment.tracked(companies):
+        source_map.configure(item)
+        companies.append(item)
     for c in companies:
         group = "aws" if c["slug"] in {"annapurna-labs", "annapurna-labs-u-s", "amazon", "amazon-web-services"} else c["slug"]
         c.setdefault("company_group", group)

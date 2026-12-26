@@ -17,7 +17,7 @@ Python 任务从公司配置和公开职位源建立快照，先筛美国岗位�
 Python 3.11+ 和 curl，无第三方 Python 依赖。入口为 `python3 tools/daily.py`。默认只回放本地快照。加 `--fetch` 刷新公司列表与美国岗位，`--jev N` 限制本次新增模型请求量。设置环境变量 TYPESAFE_API_KEY 和 OPENAI_API_KEY，或使用本机 .env.local。默认零次付费调用。
 
 - 公司集合来自 track_list.json 的 active 项和 phase2.json 的实验公司。每次对 Freehire 执行美国近七天的关键词及 vLLM 技能查询。新公司进入独立候选池，验证后才写进配置。
-- 招聘板优先 Ashby 和 Greenhouse，退回 Freehire 时限定美国近 30 天，翻页读取。快照和 SQLite 在 scrape_state/phase2/。空的聚合搜索结果不能证明公司停止招聘。
+- 招聘来源由 [公司映射](company-tracker/sources.csv) 和自动入库的 registry.json 决定。退回 Freehire 时限定美国近 30 天，翻页读取。快照和 SQLite 在 scrape_state/phase2/。空的聚合搜索结果不能证明公司停止招聘。
 - 小公司按工程部门或技术标题筛选。大型企业增加专项标题和 JD 技术词召回。无职级排除。日更使用 tools/jev_v7.json，一次 JEV 请求共享职位与公司信息，分别问是否高匹配和是否相关。两项均为是时高匹配，仅相关为是时相关，均否时排除。仅高匹配为是时进入人工复核。日更不调用 Luna，历史实验可以单独回放。缓存按请求内容寻址。实验脚本保留离线回放入口，日更输出在 daily/ 子目录。
 
 ## 增量导出
@@ -124,3 +124,14 @@ Netflix 优先分页读取 Eightfold 美国岗位并校验职位页。官网采�
 同一公司组内先匹配职位 ID、申请链接或相同标题与完整正文。对来自不同平台、规范化标题相同的记录，进一步比较正文中的连续五词片段。双方各需至少 120 个不同片段，交集覆盖较短一方至少 92%、较长一方至少 80%。相似度规则不直接合并两条官方记录，也不通过转载串联多个官方职位。模糊匹配有歧义时保留独立记录。不同地点使用相同模板仍可能造成误判。
 
 同组共享一次 V7 判断，优先使用官网正文。看板按 role_id、开放状态和匹配等级合并展示，优先展示官网链接，保留各来源的申请记录与城市。
+
+## 公司招聘平台映射
+
+固定入口按 slug 查 company-tracker/sources.csv。新增固定公司时一起维护此表。自动入库公司使用 registry.json 中已验证的招聘板，无需再抄一遍。运行 python3 -m unittest discover 检查固定名单覆盖、重复项和招聘板地址。
+
+- platform 和 url 记录发布目的地及核查入口。careers 表示只确定了招聘页面，unknown 表示未确认。不能单凭转载数量认定首选平台。
+- evidence 标明依据。official 为招聘网站或公司招聘板，registry 为自动入库时验证的招聘板，posting-id 为从职位编号提取的候选地址，directory 为 YC 目录，shared-board 为共用招聘板，unresolved 待核实。
+- connector 选择当前可用的采集器。Ashby 和 Greenhouse 从 URL 提取租户。direct 使用 public_boards.py 中已支持的公开页面和 Lever 租户，eightfold 目前只支持 Netflix。接入新平台时还要验证 dashboard/worker.mjs 能读取 JD。
+- 每日 Actions 摘要的 Company sources 表和 feed.json 的 companies 区分首选平台、配置的采集器、实际来源和健康状态。首选采集失败或返回空列表时尝试 Freehire。每个入口采用首个可用结果，不拼接多个平台的数据。
+
+Microsoft 主站和 Microsoft AI 分开采集。Modular 的官网当前指向 Qualcomm 的职位，未确认团队范围前不导入整个 Qualcomm 招聘板。Workday 的候选地址仍需验证具体租户和分页。平台已识别不代表采集完整。

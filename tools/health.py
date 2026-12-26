@@ -8,6 +8,7 @@ import os
 from daily import DAILY, catalog
 from model_cache import FILE
 from scheduled import report
+from source_map import report as source_report
 
 feed = json.loads((DAILY / "feed.json").read_text())
 companies = feed["companies"]
@@ -82,3 +83,5 @@ with history.open("a") as out:
 summary = report(history.read_text(), date.fromisoformat(feed["updated"][:10]))
 history.with_name("WEEK.md").write_text(summary)
 print("\n" + summary)
+
+print("\n" + source_report(companies))

@@ -107,9 +107,12 @@ def export():
         path = STATE / (slug + ".json")
         info = dict(slug=slug, company_group=company["company_group"], name=company["name"], category=company["category"], company_type=company["company_type"],
                     careers=safe_url(company.get("careers")), source=None, fetched=None,
+                    platform=company.get("platform"), connector=company.get("connector"),
+                    evidence=company.get("evidence"), source_url=safe_url(company.get("source_url")),
                     board=company.get("ashby") or company.get("greenhouse"))
         if slug in failed or not path.exists():
-            companies.append(dict(previous_companies.get(slug, info), health="failed"))
+            prior = previous_companies.get(slug, {})
+            companies.append(dict(info, source=prior.get("source"), fetched=prior.get("fetched"), health="failed"))
             jobs.extend(reconcile(old, [], None, False, set()))
             continue
         snapshot = json.loads(path.read_text())

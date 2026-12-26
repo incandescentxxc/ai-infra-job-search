@@ -1,4 +1,4 @@
-"""Read public listings with structured JobPosting data and Mythic's Lever board."""
+"""Read public listings with structured JobPosting data and Lever boards."""
 from datetime import datetime, timezone
 import html
 import json
@@ -8,7 +8,7 @@ import time
 
 YC = {"dreamscale-labs", "isoquant", "pipeshift", "cactus-compute", "routerplus",
       "rightnow", "unsloth-ai"}
-LEVER = "https://api.lever.co/v0/postings/mythic-ai.com"
+LEVER = {"mythic-ai": "mythic-ai.com", "velaura-ai": "velaura"}
 
 
 def page(url):
@@ -16,11 +16,12 @@ def page(url):
 
 
 def listing(slug):
+    if slug in LEVER:
+        return "https://api.lever.co/v0/postings/" + LEVER[slug] + "?mode=json"
     if slug in YC:
         return "https://www.ycombinator.com/companies/" + slug + "/jobs"
     return {"sima-ai": "https://jobs.jobvite.com/simaai/jobs?nl=1",
-            "openrelay": "https://openrelay.inc/about",
-            "mythic-ai": LEVER + "?mode=json"}[slug]
+            "openrelay": "https://openrelay.inc/about"}[slug]
 
 
 def links(slug, body):
@@ -79,7 +80,7 @@ def lever(job):
 
 def collect(slug):
     body = page(listing(slug))
-    if slug == "mythic-ai":
+    if slug in LEVER:
         return [lever(job) for job in json.loads(body) if job.get("country") == "US"]
     jobs = []
     for key, url in links(slug, body):
