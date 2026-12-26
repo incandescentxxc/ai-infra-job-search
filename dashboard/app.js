@@ -284,12 +284,13 @@ function render(){
     const matchesPlace=j=>!places.length||j.cities.some(c=>places.includes(c));
     const eligible=jobs.filter(j=>j.status==="open"&&matchesTier(j.tier,levels)&&
         (!state.age||recent(j.published,+state.age))&&
-        [companies[j.company].name,j.location,...j.links.map(l=>l.location),...j.cities,j.title,...j.departments].join(" ").toLowerCase().includes(q));
+        [...j.links.flatMap(l=>[companies[l.company].name,l.location,l.title,...l.departments]),...j.cities].join(" ").toLowerCase().includes(q));
     const {today}=discover(eligible);
     $("#todayCount").textContent=today.filter(j=>showFit(j,include)&&matchesPlace(j)&&
-        (!state.company||j.company===state.company)).length;
+        (!state.company||roleCompanies(j,places).has(state.company))).length;
     const totals=new Map();
-    for(const j of jobs) if(showFit(j,include)) totals.set(j.company,(totals.get(j.company)||0)+1);
+    for(const j of jobs) if(showFit(j,include))
+        for(const slug of roleCompanies(j))totals.set(slug,(totals.get(slug)||0)+1);
     for(const c of data.companies)c.total=totals.get(c.slug)||0;
     if(companyView()){
         $("#strong-count").textContent=jobs.filter(j=>j.fit==="strong_fit").length;
@@ -310,7 +311,12 @@ function render(){
         select.add(unavailable);
     }
     select.value=previous;
-    const candidates=base.filter(j=>!select.value||j.company===select.value);
+    const candidates=select.value ? base.flatMap(j=>{
+        const offices=j.links.filter(l=>l.company===select.value);
+        if(!offices.length)return [];
+        return [{...offices[0],links:offices,firstSeen:j.firstSeen,published:j.published,
+            cities:[...new Set(offices.flatMap(l=>l.cities))]}];
+    }) : base;
     // Count distinct roles before applying the city filter so multi-selection stays stable.
     const cityInputs=[...document.querySelectorAll('input[name="city"]')];
     const byCity=new Map(cityInputs.map(input=>[input.value,input]));
@@ -464,7 +470,9 @@ function viewJob(index,mode="replaceState"){
     $("#position").textContent=(index+1)+" / "+visible.length;
     $("#prevJob").disabled=index===0;
     $("#nextJob").disabled=index===visible.length-1;
-    const links=job.links.map(l=>link(l.url,job.links.length===1?tr("去官网申请"):l.location));
+    const multi=roleCompanies(job).size>1;
+    const links=job.links.map(l=>link(l.url,job.links.length===1?tr("去官网申请"):
+        (multi?companies[l.company].name+" · ":"")+l.location));
     $("#apply").innerHTML=links.length===1?links[0]:
         '<details><summary>'+tr("申请地点")+' ('+links.length+')</summary><div>'+links.join("")+'</div></details>';
     detail(job);

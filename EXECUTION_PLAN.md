@@ -121,3 +121,9 @@
 
 - [x] Netflix 每日查询美国近 30 天 FreeHire 岗位；保留 Microsoft 总入口并单独接入 Microsoft AI (MAI) 的 Greenhouse 板。
 - [x] MAI 位置缺少州信息时核对办公室城市，补回美国岗位。V7 首次发布 Netflix 9 条、MAI 21 条。
+
+## 30 集团内去重
+
+- [x] 接入 DeepMind 与 ByteDance，保留 Google 和 TikTok 的原招聘入口。Annapurna 暂未新增第三方招聘源。
+- [x] 分组后复用 Jev 请求，保留每条来源、申请链接和独立状态。补充多地点、跨集团和多入口筛选测试。
+- [x] 回放 1,043 条集团样本，没有按相似职位名误合并。另一次 906 条历史样本回放中，唯一请求体从 901 个降至 900 个。

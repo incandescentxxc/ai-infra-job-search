@@ -108,3 +108,14 @@ test("reader does not invent sections from prose",()=>{
         assert.equal(isLabel(line),false);
     }
 });
+
+test("shared roles keep every application and scope city filters to the right employer",()=>{
+    const match=vm.runInNewContext(fs.readFileSync("dashboard/roles.js","utf8")+"\nmatchingCompanies");
+    const rows=["google","deepmind"].map((company,i)=>({company,role_id:"same",
+        status:"open",fit:"strong_fit",cities:[i?"Seattle":"Boston"],url:company}));
+    const grouped=groupJobs(rows);
+    assert.equal(grouped.length,1);
+    assert.deepEqual([...grouped[0].links.map(j=>j.url)],["google","deepmind"]);
+    assert.deepEqual([...match(grouped,false,[])],["google","deepmind"]);
+    assert.deepEqual([...match(grouped,false,["Seattle"])],["deepmind"]);
+});
