@@ -226,5 +226,255 @@
     "category": "大型模型或云平台团队",
     "slug": "tik-tok",
     "large_company": true
+  },
+  {
+    "name": "fal",
+    "category": "推理平台",
+    "slug": "fal-ai",
+    "ashby": "fal-ai"
+  },
+  {
+    "name": "Inference.net",
+    "category": "推理平台",
+    "slug": "inference-net",
+    "ashby": "inference"
+  },
+  {
+    "name": "FriendliAI",
+    "category": "推理平台",
+    "slug": "friendliai",
+    "ashby": "friendliai"
+  },
+  {
+    "name": "Novita AI",
+    "category": "推理平台",
+    "slug": "novita-ai",
+    "ashby": "novita-ai"
+  },
+  {
+    "name": "Pipeshift",
+    "category": "推理平台",
+    "slug": "pipeshift",
+    "direct": true
+  },
+  {
+    "name": "Hyperbolic",
+    "category": "推理平台",
+    "slug": "hyperbolic",
+    "ashby": "hyperbolic"
+  },
+  {
+    "name": "OpenRelay",
+    "category": "推理平台",
+    "slug": "openrelay",
+    "direct": true
+  },
+  {
+    "name": "Cloudflare",
+    "category": "推理平台",
+    "slug": "cloudflare",
+    "greenhouse": "cloudflare",
+    "large_company": true
+  },
+  {
+    "name": "Hopper",
+    "category": "推理平台",
+    "slug": "hopper-inference",
+    "ashby": "hopper-inference"
+  },
+  {
+    "name": "Dreamscale Labs",
+    "category": "推理平台",
+    "slug": "dreamscale-labs",
+    "direct": true
+  },
+  {
+    "name": "Lightning AI (Voltage Park)",
+    "category": "GPU 云与算力",
+    "slug": "lightning-ai",
+    "greenhouse": "lightningai"
+  },
+  {
+    "name": "Shadeform",
+    "category": "GPU 云与算力",
+    "slug": "shadeform",
+    "ashby": "shadeform"
+  },
+  {
+    "name": "General Compute",
+    "category": "GPU 云与算力",
+    "slug": "general-compute",
+    "ashby": "generalcompute"
+  },
+  {
+    "name": "Gimlet Labs",
+    "category": "GPU 云与算力",
+    "slug": "gimlet-labs",
+    "ashby": "gimlet"
+  },
+  {
+    "name": "d-Matrix",
+    "category": "芯片与加速系统",
+    "slug": "d-matrix",
+    "ashby": "d-matrix"
+  },
+  {
+    "name": "SambaNova",
+    "category": "芯片与加速系统",
+    "slug": "sambanova-systems",
+    "greenhouse": "sambanovasystems"
+  },
+  {
+    "name": "Tensordyne",
+    "category": "芯片与加速系统",
+    "slug": "tensordyne",
+    "greenhouse": "tensordyne"
+  },
+  {
+    "name": "Mythic",
+    "category": "芯片与加速系统",
+    "slug": "mythic-ai",
+    "direct": true
+  },
+  {
+    "name": "Rebellions",
+    "category": "芯片与加速系统",
+    "slug": "rebellions"
+  },
+  {
+    "name": "Luminal",
+    "category": "模型优化",
+    "slug": "luminal",
+    "ashby": "luminal"
+  },
+  {
+    "name": "TensorMesh",
+    "category": "模型优化",
+    "slug": "tensormesh"
+  },
+  {
+    "name": "RightNow",
+    "category": "模型优化",
+    "slug": "rightnow",
+    "direct": true
+  },
+  {
+    "name": "Unsloth AI",
+    "category": "模型优化",
+    "slug": "unsloth-ai",
+    "direct": true
+  },
+  {
+    "name": "Isoquant",
+    "category": "模型优化",
+    "slug": "isoquant",
+    "direct": true
+  },
+  {
+    "name": "RadixArk",
+    "category": "推理引擎",
+    "slug": "radixark",
+    "ashby": "radixark"
+  },
+  {
+    "name": "LiteLLM",
+    "category": "模型路由与 AI 网关",
+    "slug": "litellm",
+    "ashby": "litellm"
+  },
+  {
+    "name": "Martian",
+    "category": "模型路由与 AI 网关",
+    "slug": "martian"
+  },
+  {
+    "name": "Not Diamond",
+    "category": "模型路由与 AI 网关",
+    "slug": "not-diamond"
+  },
+  {
+    "name": "RouterPlus",
+    "category": "模型路由与 AI 网关",
+    "slug": "routerplus",
+    "direct": true
+  },
+  {
+    "name": "Vercel",
+    "category": "模型路由与 AI 网关",
+    "slug": "vercel",
+    "greenhouse": "vercel",
+    "large_company": true
+  },
+  {
+    "name": "Portkey",
+    "category": "模型路由与 AI 网关",
+    "slug": "portkey-ai"
+  },
+  {
+    "name": "Kong",
+    "category": "模型路由与 AI 网关",
+    "slug": "kong",
+    "ashby": "kong",
+    "large_company": true
+  },
+  {
+    "name": "Maxim AI (Bifrost)",
+    "category": "模型路由与 AI 网关",
+    "slug": "maxim-ai"
+  },
+  {
+    "name": "SiMa.ai",
+    "category": "端侧推理",
+    "slug": "sima-ai",
+    "direct": true
+  },
+  {
+    "name": "Quadric",
+    "category": "端侧推理",
+    "slug": "quadric",
+    "ashby": "quadric"
+  },
+  {
+    "name": "Expedera",
+    "category": "端侧推理",
+    "slug": "expedera"
+  },
+  {
+    "name": "Aizip",
+    "category": "端侧推理",
+    "slug": "aizip"
+  },
+  {
+    "name": "NimbleEdge",
+    "category": "端侧推理",
+    "slug": "nimbleedge"
+  },
+  {
+    "name": "Particle",
+    "category": "端侧推理",
+    "slug": "particle"
+  },
+  {
+    "name": "Liquid AI",
+    "category": "端侧推理",
+    "slug": "liquid-ai",
+    "ashby": "liquid-ai"
+  },
+  {
+    "name": "Ollama",
+    "category": "端侧推理",
+    "slug": "ollama",
+    "ashby": "ollama"
+  },
+  {
+    "name": "Cactus Compute",
+    "category": "端侧推理",
+    "slug": "cactus-compute",
+    "direct": true
+  },
+  {
+    "name": "Ambarella",
+    "category": "端侧推理",
+    "slug": "ambarella"
   }
 ]
