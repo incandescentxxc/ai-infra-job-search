@@ -11,6 +11,8 @@ import threading
 import time
 from urllib.parse import urlencode
 
+import public_boards
+
 ROOT = Path(__file__).resolve().parents[1]
 STATE = ROOT / "scrape_state" / "phase2"
 DATABASE = STATE / "companies.sqlite"
@@ -28,6 +30,8 @@ def has_program(job, program):
 def fetch(company):
     slug = company["slug"]
     sources = []
+    if company.get("direct"):
+        sources.append(("direct", public_boards.listing(slug)))
     if company.get("ashby"):
         sources.append(("ashby", "https://api.ashbyhq.com/posting-api/job-board/" + company["ashby"]))
     if company.get("greenhouse"):
@@ -37,7 +41,7 @@ def fetch(company):
     sources.append(("freehire", "https://freehire.me/api/v1/agent/jobs/search?" + urlencode(params)))
     for source, url in sources:
         try:
-            data = request(url)
+            data = ({"jobs": public_boards.collect(slug)} if source == "direct" else request(url))
             if source == "freehire":
                 jobs = data["data"]
                 total = data["meta"]["total"]
@@ -105,19 +109,32 @@ CONFLICT = re.compile(
 )
 
 
+def posting_locations(job):
+    # Some Greenhouse boards put work mode in location and cities in metadata.
+    for field in job.get("metadata") or []:
+        if field.get("name") == "Job Posting Location" and isinstance(field.get("value"), list):
+            return "; ".join(city for city in field["value"] if US.search(city))
+    return job["location"]["name"]
+
+
 def normalize(job, source):
-    if source == "ashby":
+    if source in ("ashby", "direct"):
         places = [job, *job.get("secondaryLocations", [])]
         location = "; ".join(place["location"] for place in places)
         countries = [(place.get("address") or {}).get("postalAddress", {}).get("addressCountry")
                      for place in places]
+        city_only = {"Santa Clara", "Boston", "South Carolina"}
         eligible = any(country in {"United States", "United States of America", "USA", "US"}
-                       for country in countries) or bool(US.search(location))
+                       or (not country and place["location"] in city_only)
+                       for place, country in zip(places, countries)) or bool(US.search(location))
+        # Some boards reuse a foreign postal address for all postings.
+        if not eligible and job["location"] == "Santa Clara":
+            eligible = bool(re.search(r"Santa Clara, (?:CA|California)\b", job.get("descriptionPlain") or ""))
         return job["id"], location, eligible, [job.get("department") or ""], job["jobUrl"]
     if source == "greenhouse":
-        location = job["location"]["name"]
+        location = posting_locations(job)
         departments = [item["name"] for item in job["departments"]]
-        return str(job["id"]), location, bool(US.search(location)), departments, job["absolute_url"]
+        return str(job["id"]), location, bool(US.search(location)) or location == "Sunnyvale", departments, job["absolute_url"]
     location = (job.get("location") or "").strip()
     eligible = ("us" in job["countries"] and location.lower() not in {"", "remote", "worldwide"}
                 and not CONFLICT.search(location))

@@ -1,7 +1,35 @@
+// Only call known public boards. Never construct a host from user input.
+async function directDescription(slug,key){
+    const options={redirect:"error",cf:{cacheTtl:600,cacheEverything:true}};
+    if(slug==="mythic-ai"){
+        const res=await fetch("https://api.lever.co/v0/postings/mythic-ai.com/"+key+"?mode=json",options);
+        if(!res.ok)return null;
+        const job=await res.json();
+        return {text:[job.description,...job.lists.map(s=>s.content),job.additional].join("\n")};
+    }
+    let url;
+    if(slug==="openrelay")url="https://openrelay.inc/careers/"+key;
+    else if(slug==="sima-ai")url="https://jobs.jobvite.com/simaai/job/"+key+"?nl=1";
+    else if(["dreamscale-labs","isoquant","pipeshift","cactus-compute","routerplus","rightnow","unsloth-ai"].includes(slug))
+        url="https://www.ycombinator.com/companies/"+slug+"/jobs/"+key;
+    else return null;
+    const res=await fetch(url,options);
+    if(!res.ok)return null;
+    const html=await res.text();
+    if(slug==="openrelay")return {text:html.match(/<main\b[^>]*>([\s\S]*?)<\/main>/)?.[1]};
+    for(const match of html.matchAll(/<script[^>]+type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/g)){
+        const data=JSON.parse(match[1]);
+        const job=(data["@graph"]||[data]).find(j=>j["@type"]==="JobPosting");
+        if(job)return {text:job.description};
+    }
+    return null;
+}
+
 // The build appends assets and the verified board identifiers to this module.
 async function original(id) {
     const [slug,source,key,...rest]=id.split("/");
     if(rest.length || !key || !/^[\w-]+$/.test(key) || !/^[\w-]+$/.test(slug)) return null;
+    if(source==="direct")return directDescription(slug,key);
     let board=boards[slug]?.[source];
     if(!Object.hasOwn(boards,slug)){
         const res=await fetch("https://raw.githubusercontent.com/incandescentxxc/ai-infra-job-search/dashboard-data/feed.json",

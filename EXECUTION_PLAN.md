@@ -110,3 +110,9 @@
 ## 27 更新检查
 
 - [x] 每日同步发布 version.json。前台每 30 分钟最多检查一次，失败静默重试，保留 36 小时过期警告。新增切换标签页和离线恢复回归测试。
+
+## 28 扩展 AI Infra 招聘来源
+
+- [x] 66 条线索归并到 23 家已有公司与 43 家新增公司。Cloudflare 包含 Replicate，Lightning AI 包含 Voltage Park，Maxim AI 包含 Bifrost。Hopper 仅使用语音推理团队的招聘板。
+- [x] 读取 Greenhouse 的 Job Posting Location、Lever 与部分官网公开职位。只在获得完整描述且能确认美国地点时精筛。来源为空时继续每日追踪。
+- [x] 2026-12-26 UTC 首轮 906 条记录经 V7 判断，新增公司合并地点后贡献 79 个高匹配、89 个相关岗位。
