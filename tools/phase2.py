@@ -1,7 +1,7 @@
 """Collect a Phase 2 snapshot and replay US job pre-screening locally."""
 import argparse
 from concurrent.futures import ThreadPoolExecutor
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 import json
 from pathlib import Path
 import re
@@ -30,6 +30,31 @@ def has_program(job, program):
     return False
 
 
+# These public boards are known but cannot be enumerated by the current runner.
+EXTENDED_WORKDAY = {"redhat", "intel", "nvidia"}
+
+
+def active_listing(job, board, now):
+    """Keep the recent window. Older listings require fresh evidence from this tenant."""
+    if job.get("closed_at"):
+        return False
+
+    def age(field):
+        try:
+            return now - datetime.fromisoformat(job[field].replace("Z", "+00:00"))
+        except (AttributeError, KeyError, TypeError, ValueError):
+            return timedelta.max
+
+    posted = age("posted_at")
+    if timedelta(0) <= posted <= timedelta(days=30):
+        return True
+    prefix = board.removeprefix("https://").lower() + ":/job/"
+    return (job.get("source") == "workday" and job.get("source_type") == "ats"
+            and (job.get("external_id") or "").lower().startswith(prefix)
+            and timedelta(0) <= age("last_seen_at") <= timedelta(days=14)
+            and bool((job.get("description") or "").strip()))
+
+
 def fetch(company):
     slug = company["slug"]
     sources = []
@@ -45,7 +70,14 @@ def fetch(company):
         sources.append(("greenhouse", "https://boards-api.greenhouse.io/v1/boards/" + company["greenhouse"] + "/jobs?content=true"))
     freehire = company.get("freehire", slug)
     params = dict(company_slug=freehire, countries="us", posted_within_days=30, limit=100)
-    sources.append(("freehire", "https://freehire.me/api/v1/agent/jobs/search?" + urlencode(params)))
+    extended = (slug in EXTENDED_WORKDAY and company.get("platform") == "workday"
+                and company.get("connector") == "freehire")
+    search = "https://freehire.me/api/v1/agent/jobs/search?"
+    recent = search + urlencode(params)
+    if extended:
+        del params["posted_within_days"]
+        sources.append(("freehire", search + urlencode(params)))
+    sources.append(("freehire", recent))
     for source, url in sources:
         try:
             if source == "workday":
@@ -67,6 +99,11 @@ def fetch(company):
                     jobs.extend(page["data"])
                 if any(j["company_slug"] != freehire for j in jobs):
                     raise ValueError("company filter failed")
+                if extended and url != recent:
+                    if len(jobs) != total or len({j["public_slug"] for j in jobs}) != total:
+                        raise ValueError("Extended FreeHire listing count changed")
+                    now = datetime.now(timezone.utc)
+                    jobs = [j for j in jobs if active_listing(j, company["source_url"], now)]
                 jobs = list({j["public_slug"]: j for j in jobs}.values())
             else:
                 jobs = [j for j in data["jobs"] if j.get("isListed", True)]

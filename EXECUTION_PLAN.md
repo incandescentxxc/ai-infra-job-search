@@ -146,3 +146,9 @@
 - [x] 六家候选招聘板中，Salesforce 和 Ambarella 两次读取均得到相同的 463 和 29 个美国职位路径。NVIDIA、Intel、Red Hat、Tencent 列表请求返回 HTTP 303，未取得可用列表，继续使用 FreeHire。
 - [x] 读取 157 条可能通过标题筛选的 JD，85 条进入 Jev V7。两家合计从 9 张卡片增至 21 张，包含 3 个高匹配和 18 个相关职位。核验两家线上各两个职位的详情。
 - [ ] 观察定时任务的来源回退情况。后续核实其余四家的可用官方数据来源。
+
+## 34 Red Hat、Intel 与 NVIDIA 的长期岗位补充
+
+- [x] 复核官方招聘路径。Red Hat 的 AI 工程页导向 Workday，Intel 的招聘站重定向到 Workday，NVIDIA 另有 Eightfold 前台。三个入口仍未验证官方列表全量采集。
+- [x] 在 FreeHire 扩展美国查询，对旧记录验证租户与最近观察时间。Red Hat 看板 2 → 5，Intel 7 → 15，NVIDIA 63 → 338。补回 Red Hat 波士顿 vLLM 岗位 R-060246。
+- [x] 新增 395 次 Jev 判断，新增 60 个高匹配和 226 个相关岗位。沿用 V7 和原有去重逻辑。

@@ -17,7 +17,7 @@ Python 任务从公司配置和公开职位源建立快照，先筛美国岗位�
 Python 3.11+ 和 curl，无第三方 Python 依赖。入口为 `python3 tools/daily.py`。默认只回放本地快照。加 `--fetch` 刷新公司列表与美国岗位，`--jev N` 限制本次新增模型请求量。设置环境变量 TYPESAFE_API_KEY 和 OPENAI_API_KEY，或使用本机 .env.local。默认零次付费调用。
 
 - 公司集合来自 track_list.json 的 active 项和 phase2.json 的实验公司。每次对 Freehire 执行美国近七天的关键词及 vLLM 技能查询。新公司进入独立候选池，验证后才写进配置。
-- 招聘来源由 [公司映射](company-tracker/sources.csv) 和自动入库的 registry.json 决定。退回 Freehire 时限定美国近 30 天，翻页读取。快照和 SQLite 在 scrape_state/phase2/。空的聚合搜索结果不能证明公司停止招聘。
+- 招聘来源由 [公司映射](company-tracker/sources.csv) 和自动入库的 registry.json 决定。Freehire 默认限定美国近 30 天，翻页读取。快照和 SQLite 在 scrape_state/phase2/。空的聚合搜索结果不能证明公司停止招聘。
 - 小公司按工程部门或技术标题筛选。大型企业增加专项标题和 JD 技术词召回。无职级排除。日更使用 tools/jev_v7.json，一次 JEV 请求共享职位与公司信息，分别问是否高匹配和是否相关。两项均为是时高匹配，仅相关为是时相关，均否时排除。仅高匹配为是时进入人工复核。日更不调用 Luna，历史实验可以单独回放。缓存按请求内容寻址。实验脚本保留离线回放入口，日更输出在 daily/ 子目录。
 
 ## 增量导出
@@ -143,3 +143,9 @@ Microsoft 主站和 Microsoft AI 分开采集。Modular 的官网当前指向 Qu
 完整性针对美国索引和所有待筛 JD。快照 total 是索引条数，jobs 仅保存需要后续判断的记录。详情需验证美国地点、在招状态、职位编号与申请链接。遇到重定向、分页异常或候选详情缺失，放弃本轮该板结果并尝试 FreeHire。回退不确认旧职位关闭。每天重新读取候选 JD，Jev 仍按内容复用缓存。
 
 站点构建从 feed.json 提取已启用的租户。新增 Workday 入口时同步重建站点。详情服务按公开职位 ID 查找申请地址，校验域名、招聘板路径与返回的职位编号。
+
+### Workday 招聘板无法直连时的补充
+
+Red Hat、Intel、NVIDIA 继续通过 FreeHire 获取美国岗位。仅对这三个入口取消服务端 30 天限制，分页读取并校验公司和记录数。保留近 30 天岗位。其他记录必须来自对应 Workday 租户、有 JD、未标记关闭，且 FreeHire 在过去 14 天内见过。14 天是本项目的经验阈值，兼顾本次样本中最长约 9 天的观察间隔与过期风险。上游最后看见职位的时间不能证明该职位仍接受申请。
+
+扩展查询失败或分页重复时重试原 30 天窗口。覆盖状态仍为 limited，未出现的岗位不据此确认关闭。NVIDIA 的招聘前台还使用 Eightfold，本次仅扩展能够匹配 Workday 入口的旧记录。
