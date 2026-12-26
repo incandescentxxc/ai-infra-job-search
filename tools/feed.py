@@ -118,7 +118,7 @@ def export():
         snapshot = json.loads(path.read_text())
         source = snapshot["source"]
         fetched = snapshot["fetched"]
-        complete = source in ("ashby", "greenhouse") or (source == "eightfold" and snapshot.get("complete", False))
+        complete = source in ("ashby", "greenhouse") or (source in ("eightfold", "workday") and snapshot.get("complete", False))
         current = []
         active_ids = set()
         decided = set()

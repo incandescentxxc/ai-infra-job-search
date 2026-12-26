@@ -6,6 +6,7 @@ import re
 from urllib.parse import urlsplit
 
 import public_boards
+import workday
 
 FILE = Path(__file__).resolve().parents[1] / "company-tracker/sources.csv"
 HOST = {"ashby": "jobs.ashbyhq.com", "greenhouse": "job-boards.greenhouse.io"}
@@ -44,6 +45,8 @@ def configure(company):
                 or not re.fullmatch(r"[a-zA-Z0-9_-]+", board)):
             raise ValueError(f"Invalid ATS tenant: {slug}")
         company[connector] = board
+    elif connector == platform == "workday":
+        workday.endpoint(row["url"])
     elif connector == "direct":
         public_boards.listing(slug)  # require a supported public adapter
         company["direct"] = True

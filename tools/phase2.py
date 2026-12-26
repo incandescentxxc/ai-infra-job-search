@@ -14,6 +14,7 @@ from urllib.parse import urlencode
 import public_boards
 import netflix
 import source_map
+import workday
 
 ROOT = Path(__file__).resolve().parents[1]
 STATE = ROOT / "scrape_state" / "phase2"
@@ -32,6 +33,8 @@ def has_program(job, program):
 def fetch(company):
     slug = company["slug"]
     sources = []
+    if company.get("connector") == "workday":
+        sources.append(("workday", company["source_url"]))
     if company.get("connector") == "eightfold" and slug == "netflix":
         sources.append(("eightfold", netflix.INDEX + "0"))
     if company.get("direct"):
@@ -45,7 +48,10 @@ def fetch(company):
     sources.append(("freehire", "https://freehire.me/api/v1/agent/jobs/search?" + urlencode(params)))
     for source, url in sources:
         try:
-            if source == "eightfold":
+            if source == "workday":
+                from screening import needs_detail
+                data = workday.collect(url, needs_detail)
+            elif source == "eightfold":
                 data = netflix.collect(request)
             elif source == "direct":
                 data = {"jobs": public_boards.collect(slug)}
@@ -74,7 +80,7 @@ def fetch(company):
             continue
         snapshot = dict(source=source, url=url, total=total, jobs=jobs,
                         fetched=datetime.now(timezone.utc).isoformat())
-        if source == "eightfold":
+        if source in ("eightfold", "workday"):
             snapshot.update(complete=data["complete"], total=data["total"])
         target = STATE / (slug + ".json")
         temp = target.with_suffix(".tmp")
@@ -135,7 +141,7 @@ def posting_locations(job):
 
 
 def normalize(job, source):
-    if source in ("ashby", "direct", "eightfold"):
+    if source in ("ashby", "direct", "eightfold", "workday"):
         places = [job, *job.get("secondaryLocations", [])]
         location = "; ".join(place["location"] for place in places)
         countries = [(place.get("address") or {}).get("postalAddress", {}).get("addressCountry")

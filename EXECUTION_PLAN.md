@@ -137,5 +137,12 @@
 
 - [x] 为 110 个固定入口配置首选发布平台、证据和采集器。12 个自动发现入口沿用已验证的注册表。每日摘要展示实际来源和回退状态。
 - [x] Inworld AI 和 Vultr 接入 Ashby，Velaura AI 接入 Lever。首轮 25 条粗筛记录，24 次 Jev 请求，展示 6 个高匹配与 8 个相关职位。
-- [ ] 验证 6 家 Workday 候选租户。Microsoft 和 Qualcomm 的 Eightfold 采集接口仍需验证可用性。
+- [x] 验证 6 家 Workday 候选租户，结果见第 33 节。
+- [ ] Microsoft 和 Qualcomm 的 Eightfold 采集接口仍需验证可用性。
 - [ ] 继续核实 Aizip、Martian 和 Portkey 的招聘入口。
+
+## 33 Workday 美国招聘板
+
+- [x] 六家候选招聘板中，Salesforce 和 Ambarella 两次读取均得到相同的 463 和 29 个美国职位路径。NVIDIA、Intel、Red Hat、Tencent 列表请求返回 HTTP 303，未取得可用列表，继续使用 FreeHire。
+- [x] 读取 157 条可能通过标题筛选的 JD，85 条进入 Jev V7。两家合计从 9 张卡片增至 21 张，包含 3 个高匹配和 18 个相关职位。核验两家线上各两个职位的详情。
+- [ ] 观察定时任务的来源回退情况。后续核实其余四家的可用官方数据来源。

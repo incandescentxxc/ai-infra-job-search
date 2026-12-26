@@ -2,7 +2,7 @@ slug,platform,url,evidence,connector
 adaption,ashby,https://jobs.ashbyhq.com/adaption,official,ashby
 ai21-labs,comeet,https://www.ai21.com/careers/,official,freehire
 aizip,unknown,https://aizip.ai/,unresolved,freehire
-ambarella,workday,https://ambarella.wd108.myworkdayjobs.com/ambarella,posting-id,freehire
+ambarella,workday,https://ambarella.wd108.myworkdayjobs.com/ambarella,official,workday
 amd,careers,https://careers.amd.com/careers-home/jobs/,official,freehire
 anthropic,greenhouse,https://job-boards.greenhouse.io/anthropic,official,greenhouse
 anyscale,ashby,https://jobs.ashbyhq.com/anyscale,official,ashby
@@ -89,7 +89,7 @@ rightnow,yc,https://www.ycombinator.com/companies/rightnow/jobs,directory,direct
 routerplus,yc,https://www.ycombinator.com/companies/routerplus/jobs,directory,direct
 runpod,ashby,https://jobs.ashbyhq.com/runpod,official,ashby
 sail,ashby,https://jobs.ashbyhq.com/sail,official,ashby
-salesforce,workday,https://salesforce.wd12.myworkdayjobs.com/External_Career_Site,posting-id,freehire
+salesforce,workday,https://salesforce.wd12.myworkdayjobs.com/External_Career_Site,official,workday
 sambanova-systems,greenhouse,https://job-boards.greenhouse.io/sambanovasystems,official,greenhouse
 scaledown,careers,https://www.scaledown.ai/careers/,official,freehire
 shadeform,ashby,https://jobs.ashbyhq.com/shadeform,official,ashby
