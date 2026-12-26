@@ -119,3 +119,11 @@ test("shared roles keep every application and scope city filters to the right em
     assert.deepEqual([...match(grouped,false,[])],["google","deepmind"]);
     assert.deepEqual([...match(grouped,false,["Seattle"])],["deepmind"]);
 });
+
+test("official posting leads a merged card without losing the other application",()=>{
+    const rows=[false,true].map(primary_source=>({primary_source,company:"example",role_id:"one",
+        cities:["Seattle"],status:"open",fit:"strong_fit",url:primary_source?"official":"repost"}));
+    const [role]=groupJobs(rows);
+    assert.equal(role.url,"official");
+    assert.deepEqual([...role.links.map(j=>j.url)],["official","repost"]);
+});

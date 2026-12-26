@@ -71,6 +71,7 @@ def record(company, raw, snapshot, prediction, review=None, *, include_excluded=
                 url=url, mode=mode, level=level, track=track, fit=fit, jev=answer["choice"],
                 luna=luna["choice"] if luna else None, reason=luna["reason"] if luna else None,
                 signals=signals, flags=flags, signature=signature, role_id=prediction.get("role_id"),
+                primary_source=prediction.get("primary_source", True),
                 published=raw.get("publishedAt") or raw.get("first_published") or raw.get("posted_at"))
 
 

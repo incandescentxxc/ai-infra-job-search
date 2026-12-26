@@ -112,7 +112,8 @@ function locationSummary(row,places){
 }
 function groupJobs(rows){
     const byKey=new Map();
-    for(const j of rows){
+    const ordered=[...rows.filter(j=>j.primary_source!==false),...rows.filter(j=>j.primary_source===false)];
+    for(const j of ordered){
         const key=[j.role_id || [j.company,j.signature||j.id].join("/"),j.status,j.fit].join("/");
         if(!byKey.has(key))byKey.set(key,{...j,links:[],cities:[]});
         const role=byKey.get(key);
