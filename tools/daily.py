@@ -6,6 +6,7 @@ import json
 from urllib.parse import urlencode
 
 import enrollment
+import job_groups
 import screening as jev
 import v7
 from phase2 import CATALOG, ROOT, STATE, build, fetch, request
@@ -46,12 +47,16 @@ def catalog():
         raise ValueError("Duplicate company slug")
     for c in companies:
         c["company_type"] = v7.TYPES.get(c["slug"], "unknown")
-    return companies + enrollment.tracked(companies)
+    companies += enrollment.tracked(companies)
+    for c in companies:
+        group = "aws" if c["slug"] in {"annapurna-labs", "annapurna-labs-u-s", "amazon", "amazon-web-services"} else c["slug"]
+        c.setdefault("company_group", group)
+    return companies
 
 
 def discover(companies):
     known = {c["slug"] for c in companies} | set(ALIASES.values())
-    known.update({"lambda-labs", "modal-labs", "deepmind", "2100-nvidia-usa"})
+    known.update({"lambda-labs", "modal-labs", "2100-nvidia-usa"})
     found = {}
     errors = []
     queries = [("inference", ""), ("inference infrastructure", ""), ("GPU cloud", ""),
@@ -107,14 +112,15 @@ def prepare(refresh, limit):
     if not available:
         raise SystemExit("No snapshots. Run with --fetch.")
     build(available + trials)
-    groups = jev.cohorts(available)
+    groups = jev.cohorts(available, match=True)
     if trials:
-        candidates = jev.cohorts(trials)
+        candidates = jev.cohorts(trials, match=True)
         for c in trials:
             batch = [r for group in candidates.values() for r in group
                      if r[0] == c["name"] and (jev.AI_TITLE.search(r[1]["title"])
                      or jev.AI_DESCRIPTION.search(json.loads(r[2])["state"]["description"]))]
             groups["priority"].extend(batch[:12])
+    print(job_groups.share_requests(groups), "duplicate rows sharing V7 judgments")
     predictions = DAILY / "predictions.json"
     predictions.write_text("[]")
     jev.run(groups, limit, DAILY)

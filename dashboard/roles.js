@@ -52,11 +52,17 @@ function rankCities(rows, available = []) {
     return [...counts].sort(([a,n],[b,m])=>m-n || a.localeCompare(b,"en"));
 }
 
+function roleCompanies(role, places=[]) {
+    return new Set((role.links || [role])
+        .filter(link=>!places.length || link.cities.some(city=>places.includes(city)))
+        .map(link=>link.company));
+}
+
 function matchingCompanies(rows, includeAdjacent, places) {
     const slugs = new Set();
     for(const job of rows){
-        if(showFit(job,includeAdjacent) && (!places.length || job.cities.some(city=>places.includes(city))))
-            slugs.add(job.company);
+        if(showFit(job,includeAdjacent))
+            for(const slug of roleCompanies(job,places))slugs.add(slug);
     }
     return slugs;
 }
@@ -107,7 +113,7 @@ function locationSummary(row,places){
 function groupJobs(rows){
     const byKey=new Map();
     for(const j of rows){
-        const key=[j.company,j.signature||j.id,j.status,j.fit].join("/");
+        const key=[j.role_id || [j.company,j.signature||j.id].join("/"),j.status,j.fit].join("/");
         if(!byKey.has(key))byKey.set(key,{...j,links:[],cities:[]});
         const role=byKey.get(key);
         role.links.push(j);

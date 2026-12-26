@@ -11,6 +11,7 @@ import time
 from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 
+import job_groups
 import v7
 from phase2 import CATALOG, DATABASE, ROOT, STATE
 from phase2_replay import OTHER_FUNCTION, route
@@ -53,7 +54,7 @@ AI_DESCRIPTION = re.compile(
 
 
 
-def cohorts(companies=None, *, payload=v7.payload):
+def cohorts(companies=None, *, payload=v7.payload, match=False):
     if companies is None:
         companies = json.loads(CATALOG.read_text())
     groups = {"priority": [], "extra": [], "small": []}
@@ -84,6 +85,8 @@ def cohorts(companies=None, *, payload=v7.payload):
                     continue
                 state = dict(title=title, department=departments, description=text)
                 body = payload(company, state)
+                if match:
+                    row = dict(row, evidence=job_groups.evidence(company, snapshot["source"], job, text))
                 groups[group].append((name, row, body))
     return groups
 
@@ -161,7 +164,7 @@ def run(groups, limit, output=CACHE, *, interpret=interpret_v7, version="v7"):
                 tokens += result["usage"]["input_tokens"]
                 billed.add(path)
             review.append(dict(version=version, group=group, company=name, id=row["id"], title=row["title"],
-                               url=row["url"], answer=answer, review_flags=flags, manual_label=None))
+                               url=row["url"], role_id=dict(row).get("role_id"), answer=answer, review_flags=flags, manual_label=None))
         report.append(f"| {group} | {sum(counts.values())}/{len(records)} | {counts['strong_fit']} | "
                       f"{counts['adjacent']} | {counts['excluded']} | {counts['needs_review']} | "
                       f"{tokens} | {tokens * PRICE:.6f} |")

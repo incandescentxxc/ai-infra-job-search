@@ -70,7 +70,7 @@ def record(company, raw, snapshot, prediction, review=None, *, include_excluded=
                 title=title, location=location, departments=list(filter(None, departments)),
                 url=url, mode=mode, level=level, track=track, fit=fit, jev=answer["choice"],
                 luna=luna["choice"] if luna else None, reason=luna["reason"] if luna else None,
-                signals=signals, flags=flags, signature=signature,
+                signals=signals, flags=flags, signature=signature, role_id=prediction.get("role_id"),
                 published=raw.get("publishedAt") or raw.get("first_published") or raw.get("posted_at"))
 
 
@@ -104,7 +104,7 @@ def export():
         slug = company["slug"]
         old = [j for j in previous.get("jobs", []) if j["company"] == slug]
         path = STATE / (slug + ".json")
-        info = dict(slug=slug, name=company["name"], category=company["category"], company_type=company["company_type"],
+        info = dict(slug=slug, company_group=company["company_group"], name=company["name"], category=company["category"], company_type=company["company_type"],
                     careers=safe_url(company.get("careers")), source=None, fetched=None,
                     board=company.get("ashby") or company.get("greenhouse"))
         if slug in failed or not path.exists():
