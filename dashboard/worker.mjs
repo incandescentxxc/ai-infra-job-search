@@ -1,8 +1,9 @@
 // Only call known public boards. Never construct a host from user input.
 async function directDescription(slug,key){
     const options={redirect:"error",cf:{cacheTtl:600,cacheEverything:true}};
-    if(slug==="mythic-ai"){
-        const res=await fetch("https://api.lever.co/v0/postings/mythic-ai.com/"+key+"?mode=json",options);
+    if(slug==="mythic-ai" || slug==="velaura-ai"){
+        const tenant=slug==="mythic-ai"?"mythic-ai.com":"velaura";
+        const res=await fetch("https://api.lever.co/v0/postings/"+tenant+"/"+key+"?mode=json",options);
         if(!res.ok)return null;
         const job=await res.json();
         return {text:[job.description,...job.lists.map(s=>s.content),job.additional].join("\n")};
@@ -33,7 +34,7 @@ async function original(id) {
     if(source==="eightfold" && slug==="netflix")return directDescription(slug,key);
     if(source==="direct")return directDescription(slug,key);
     let board=boards[slug]?.[source];
-    if(!Object.hasOwn(boards,slug)){
+    if(!Object.hasOwn(boards,slug) || (!board && (source==="ashby" || source==="greenhouse"))){
         const res=await fetch("https://raw.githubusercontent.com/incandescentxxc/ai-infra-job-search/dashboard-data/feed.json",
             {cf:{cacheTtl:120,cacheEverything:true}});
         if(!res.ok)return null;

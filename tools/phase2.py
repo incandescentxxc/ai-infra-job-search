@@ -13,6 +13,7 @@ from urllib.parse import urlencode
 
 import public_boards
 import netflix
+import source_map
 
 ROOT = Path(__file__).resolve().parents[1]
 STATE = ROOT / "scrape_state" / "phase2"
@@ -31,7 +32,7 @@ def has_program(job, program):
 def fetch(company):
     slug = company["slug"]
     sources = []
-    if slug == "netflix":
+    if company.get("connector") == "eightfold" and slug == "netflix":
         sources.append(("eightfold", netflix.INDEX + "0"))
     if company.get("direct"):
         sources.append(("direct", public_boards.listing(slug)))
@@ -212,6 +213,8 @@ if __name__ == "__main__":
     parser.add_argument("--fetch", action="store_true", help="refresh public listings before screening")
     args = parser.parse_args()
     companies = json.loads(CATALOG.read_text())
+    for company in companies:
+        source_map.configure(company)
     STATE.mkdir(parents=True, exist_ok=True)
     if args.fetch:
         with ThreadPoolExecutor(3) as pool:
