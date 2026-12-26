@@ -476,5 +476,20 @@
     "name": "Ambarella",
     "category": "端侧推理",
     "slug": "ambarella"
+  },
+  {
+    "name": "Netflix",
+    "category": "大型模型或云平台团队",
+    "slug": "netflix",
+    "large_company": true,
+    "careers": "https://jobs.netflix.com/"
+  },
+  {
+    "name": "Microsoft AI (MAI)",
+    "category": "模型研发与训练",
+    "slug": "microsoft-ai",
+    "large_company": true,
+    "greenhouse": "microsoftcorporation",
+    "careers": "https://microsoft.ai/careers/"
   }
 ]

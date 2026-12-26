@@ -114,6 +114,12 @@ def posting_locations(job):
     for field in job.get("metadata") or []:
         if field.get("name") == "Job Posting Location" and isinstance(field.get("value"), list):
             return "; ".join(city for city in field["value"] if US.search(city))
+    # MAI sometimes gives only city names or "Multiple Locations" in the headline.
+    if job.get("company_name") == "Microsoft AI" and not US.search(job["location"]["name"]):
+        places = [office.get("location") for office in job.get("offices") or []]
+        us = [place for place in places if place and US.search(place)]
+        if us:
+            return "; ".join(dict.fromkeys(us))
     return job["location"]["name"]
 
 

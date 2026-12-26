@@ -33,3 +33,11 @@ class PublicBoards(unittest.TestCase):
             return posting("1-ml", url, '<script type="application/ld+json">'+json.dumps(data)+'</script>')
         self.assertIsNone(parse("GB"))
         self.assertEqual(parse("US")["descriptionPlain"], "Build ML systems.")
+
+    def test_mai_offices_confirm_usa_without_including_london(self):
+        job = dict(id=1, company_name="Microsoft AI", location=dict(name="Multiple Locations"),
+                   offices=[dict(location=x) for x in (None, "London, UK", "Redmond, WA")],
+                   departments=[], absolute_url="https://example.org")
+        self.assertEqual(normalize(job, "greenhouse")[1:3], ("Redmond, WA", True))
+        job["offices"] = [dict(location="London, UK")]
+        self.assertFalse(normalize(job, "greenhouse")[2])
