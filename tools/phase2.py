@@ -12,6 +12,7 @@ import time
 from urllib.parse import urlencode
 
 import public_boards
+import netflix
 
 ROOT = Path(__file__).resolve().parents[1]
 STATE = ROOT / "scrape_state" / "phase2"
@@ -30,6 +31,8 @@ def has_program(job, program):
 def fetch(company):
     slug = company["slug"]
     sources = []
+    if slug == "netflix":
+        sources.append(("eightfold", netflix.INDEX + "0"))
     if company.get("direct"):
         sources.append(("direct", public_boards.listing(slug)))
     if company.get("ashby"):
@@ -41,7 +44,12 @@ def fetch(company):
     sources.append(("freehire", "https://freehire.me/api/v1/agent/jobs/search?" + urlencode(params)))
     for source, url in sources:
         try:
-            data = ({"jobs": public_boards.collect(slug)} if source == "direct" else request(url))
+            if source == "eightfold":
+                data = netflix.collect(request)
+            elif source == "direct":
+                data = {"jobs": public_boards.collect(slug)}
+            else:
+                data = request(url)
             if source == "freehire":
                 jobs = data["data"]
                 total = data["meta"]["total"]
@@ -60,11 +68,13 @@ def fetch(company):
                 total = len(jobs)
                 if not jobs:
                     continue
-        except (subprocess.CalledProcessError, ValueError, KeyError) as error:
+        except (subprocess.CalledProcessError, ValueError, KeyError, TypeError) as error:
             print(slug, error, flush=True)
             continue
         snapshot = dict(source=source, url=url, total=total, jobs=jobs,
                         fetched=datetime.now(timezone.utc).isoformat())
+        if source == "eightfold":
+            snapshot.update(complete=data["complete"], total=data["total"])
         target = STATE / (slug + ".json")
         temp = target.with_suffix(".tmp")
         temp.write_text(json.dumps(snapshot, ensure_ascii=False))
@@ -124,7 +134,7 @@ def posting_locations(job):
 
 
 def normalize(job, source):
-    if source in ("ashby", "direct"):
+    if source in ("ashby", "direct", "eightfold"):
         places = [job, *job.get("secondaryLocations", [])]
         location = "; ".join(place["location"] for place in places)
         countries = [(place.get("address") or {}).get("postalAddress", {}).get("addressCountry")

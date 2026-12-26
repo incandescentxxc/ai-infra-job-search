@@ -8,7 +8,8 @@ async function directDescription(slug,key){
         return {text:[job.description,...job.lists.map(s=>s.content),job.additional].join("\n")};
     }
     let url;
-    if(slug==="openrelay")url="https://openrelay.inc/careers/"+key;
+    if(slug==="netflix" && /^\d+$/.test(key))url="https://explore.jobs.netflix.net/careers/job/"+key+"?domain=netflix.com";
+    else if(slug==="openrelay")url="https://openrelay.inc/careers/"+key;
     else if(slug==="sima-ai")url="https://jobs.jobvite.com/simaai/job/"+key+"?nl=1";
     else if(["dreamscale-labs","isoquant","pipeshift","cactus-compute","routerplus","rightnow","unsloth-ai"].includes(slug))
         url="https://www.ycombinator.com/companies/"+slug+"/jobs/"+key;
@@ -29,6 +30,7 @@ async function directDescription(slug,key){
 async function original(id) {
     const [slug,source,key,...rest]=id.split("/");
     if(rest.length || !key || !/^[\w-]+$/.test(key) || !/^[\w-]+$/.test(slug)) return null;
+    if(source==="eightfold" && slug==="netflix")return directDescription(slug,key);
     if(source==="direct")return directDescription(slug,key);
     let board=boards[slug]?.[source];
     if(!Object.hasOwn(boards,slug)){
