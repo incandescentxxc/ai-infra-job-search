@@ -116,3 +116,8 @@
 - [x] 66 条线索归并到 23 家已有公司与 43 家新增公司。Cloudflare 包含 Replicate，Lightning AI 包含 Voltage Park，Maxim AI 包含 Bifrost。Hopper 仅使用语音推理团队的招聘板。
 - [x] 读取 Greenhouse 的 Job Posting Location、Lever 与部分官网公开职位。只在获得完整描述且能确认美国地点时精筛。来源为空时继续每日追踪。
 - [x] 2026-12-26 UTC 首轮 906 条记录经 V7 判断，新增公司合并地点后贡献 79 个高匹配、89 个相关岗位。
+
+## 29 Netflix 与 Microsoft AI
+
+- [x] Netflix 每日查询美国近 30 天 FreeHire 岗位；保留 Microsoft 总入口并单独接入 Microsoft AI (MAI) 的 Greenhouse 板。
+- [x] MAI 位置缺少州信息时核对办公室城市，补回美国岗位。V7 首次发布 Netflix 9 条、MAI 21 条。
