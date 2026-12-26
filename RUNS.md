@@ -17,3 +17,4 @@
 | [2026-12-24T23:13](https://github.com/incandescentxxc/ai-infra-job-search/actions/runs/51683294436) | workflow_dispatch | 1402 | anysphere | 0 | 1 | 2593 | 0 | 0.225061 | 517 | 0 | 是 | 否 |
 | [2026-12-24T23:19](https://github.com/incandescentxxc/ai-infra-job-search/actions/runs/51684582500) | workflow_dispatch | 1405 | anysphere | 0 | 0 | 10 | 0 | 0.000694 | 3110 | 0 | 是 | 否 |
 | [2026-12-25T18:50](https://github.com/incandescentxxc/ai-infra-job-search/actions/runs/51831444858) | schedule | 1396 | anysphere | 0 | 5 | 93 | 0 | 0.007695 | 2984 | 0 | 是 | 否 |
+| [2026-12-26T04:21](https://github.com/incandescentxxc/ai-infra-job-search/actions/runs/) | local | 1561 | anysphere, pipeshift, dreamscale-labs, rebellions, tensormesh, rightnow, isoquant, martian, not-diamond, routerplus, portkey-ai, maxim-ai, expedera, aizip, nimbleedge, particle, cactus-compute | 0 | 5 | 288 | 0 | 0.028482 | 618 | 0 | 是 | 否 |
