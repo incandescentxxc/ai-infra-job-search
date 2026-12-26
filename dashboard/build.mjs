@@ -9,6 +9,10 @@ for(const file of readdirSync("dashboard/logos")){
     assets["/logos/"+file]=[type,readFileSync("dashboard/logos/"+file,"base64")];
 }
 assets["/feed.json"]=["application/json",read("feed.json")];
+const boards=JSON.parse(read("boards.json"));
+for(const company of JSON.parse(assets["/feed.json"][1]).companies){
+    if(company.connector==="workday")boards[company.slug]={workday:company.source_url};
+}
 mkdirSync("worker",{recursive:true});
 writeFileSync("worker/index.js",read("dashboard/worker.mjs")+
-    "\nconst boards="+JSON.stringify(JSON.parse(read("boards.json")))+";\nconst assets="+JSON.stringify(assets)+";\n");
+    "\nconst boards="+JSON.stringify(boards)+";\nconst assets="+JSON.stringify(assets)+";\n");

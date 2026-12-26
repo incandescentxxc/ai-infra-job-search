@@ -1,3 +1,27 @@
+async function workdayDescription(id,slug,key) {
+    const board=boards[slug]?.workday;
+    if(!board)return null;
+    const base=new URL(board);
+    if(base.protocol!=="https:" || !/^[a-z0-9-]+\.wd\d+\.myworkdayjobs\.com$/.test(base.host)
+        || !/^\/[\w-]+$/.test(base.pathname))return null;
+    const find=feed=>feed.jobs.find(j=>j.id===id && j.status==="open");
+    let job=find(JSON.parse(assets["/feed.json"][1]));
+    if(!job){
+        const data=await fetch("https://raw.githubusercontent.com/incandescentxxc/ai-infra-job-search/dashboard-data/feed.json",
+            {cf:{cacheTtl:120,cacheEverything:true}});
+        if(data.ok)job=find(await data.json());
+    }
+    if(!job)return null;
+    const url=new URL(job.url), path=url.pathname.slice(base.pathname.length);
+    if(url.origin!==base.origin || !url.pathname.toLowerCase().startsWith(base.pathname.toLowerCase()+"/")
+        || !/^\/job\/(?:[\w.-]+\/)?[\w.-]+$/.test(path))return null;
+    const endpoint=base.origin+"/wday/cxs/"+base.hostname.split(".")[0]+base.pathname+path;
+    const res=await fetch(endpoint,{redirect:"error",headers:{Accept:"application/json"},cf:{cacheTtl:600,cacheEverything:true}});
+    if(!res.ok)return null;
+    const info=(await res.json()).jobPostingInfo;
+    return info?.jobReqId===key?{text:info.jobDescription}:null;
+}
+
 // Only call known public boards. Never construct a host from user input.
 async function directDescription(slug,key){
     const options={redirect:"error",cf:{cacheTtl:600,cacheEverything:true}};
@@ -31,6 +55,7 @@ async function directDescription(slug,key){
 async function original(id) {
     const [slug,source,key,...rest]=id.split("/");
     if(rest.length || !key || !/^[\w-]+$/.test(key) || !/^[\w-]+$/.test(slug)) return null;
+    if(source==="workday")return workdayDescription(id,slug,key);
     if(source==="eightfold" && slug==="netflix")return directDescription(slug,key);
     if(source==="direct")return directDescription(slug,key);
     let board=boards[slug]?.[source];

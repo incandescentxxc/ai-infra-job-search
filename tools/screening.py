@@ -13,7 +13,7 @@ from urllib.request import Request, urlopen
 
 import job_groups
 import v7
-from phase2 import CATALOG, DATABASE, ROOT, STATE
+from phase2 import CATALOG, DATABASE, ROOT, STATE, classify as prefilter
 from phase2_replay import OTHER_FUNCTION, route
 
 ENDPOINT = "https://api.typesafe.ai/v1/systemone"
@@ -52,6 +52,12 @@ AI_DESCRIPTION = re.compile(
     r"ml infrastructure|model parallelism|tensor parallelism|kv cache)\b", re.I,
 )
 
+
+
+def needs_detail(title):
+    """Skip only titles that cannot reach either V7 route without a department."""
+    return (prefilter(title, [], True)[0] == "keep" and not OTHER_FUNCTION.search(title)
+            and bool(route(title, []) != "defer" or AI_TITLE.search(title) or ENGINEERING_TITLE.search(title)))
 
 
 def cohorts(companies=None, *, payload=v7.payload, match=False):
