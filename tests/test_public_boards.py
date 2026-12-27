@@ -9,6 +9,13 @@ from public_boards import posting, links
 
 
 class PublicBoards(unittest.TestCase):
+    def test_nuance_kula_links(self):
+        base = "https://careers.kula.ai/nuance-labs/"
+        url = base + "66625-inference-new-grad"
+        markup = "".join(f'<a href="{link}"></a>' for link in
+                         [url, url, base + "about", url + "/apply", url.replace("nuance-labs", "other")])
+        self.assertEqual(list(links("nuance-labs", markup)), [("66625-inference-new-grad", url)])
+
     def test_hybrid_metadata(self):
         job = dict(id=10, location=dict(name="Hybrid"), departments=[], absolute_url="https://example.org",
                    metadata=[dict(name="Job Posting Location", value=["London, UK", "Austin, TX"])])

@@ -455,5 +455,11 @@
     "large_company": true,
     "careers": "https://jobs.bytedance.com/",
     "company_group": "bytedance"
+  },
+  {
+    "name": "Nuance Labs",
+    "slug": "nuance-labs",
+    "category": "模型研发与训练",
+    "careers": "https://www.nuancelabs.ai/careers"
   }
 ]

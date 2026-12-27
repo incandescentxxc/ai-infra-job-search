@@ -152,3 +152,7 @@
 - [x] 复核官方招聘路径。Red Hat 的 AI 工程页导向 Workday，Intel 的招聘站重定向到 Workday，NVIDIA 另有 Eightfold 前台。三个入口仍未验证官方列表全量采集。
 - [x] 在 FreeHire 扩展美国查询，对旧记录验证租户与最近观察时间。Red Hat 看板 2 → 5，Intel 7 → 15，NVIDIA 63 → 338。补回 Red Hat 波士顿 vLLM 岗位 R-060246。
 - [x] 新增 395 次 Jev 判断，新增 60 个高匹配和 226 个相关岗位。沿用 V7 和原有去重逻辑。
+
+## 35 Nuance Labs
+
+- [x] 从 [Nuance Labs 招聘页](https://www.nuancelabs.ai/careers) 发现 Kula 申请链接，按美国地点筛选并读取原始 JD。七条在招记录中四条进入 Jev，模型优化与推理的 New Grad 和 Experienced 两条均为高匹配。
