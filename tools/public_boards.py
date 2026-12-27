@@ -20,7 +20,8 @@ def listing(slug):
         return "https://api.lever.co/v0/postings/" + LEVER[slug] + "?mode=json"
     if slug in YC:
         return "https://www.ycombinator.com/companies/" + slug + "/jobs"
-    return {"sima-ai": "https://jobs.jobvite.com/simaai/jobs?nl=1",
+    return {"nuance-labs": "https://www.nuancelabs.ai/careers",
+            "sima-ai": "https://jobs.jobvite.com/simaai/jobs?nl=1",
             "openrelay": "https://openrelay.inc/about"}[slug]
 
 
@@ -28,6 +29,8 @@ def links(slug, body):
     if slug in YC:
         prefix = "/companies/" + slug + "/jobs/"
         host = "https://www.ycombinator.com"
+    elif slug == "nuance-labs":
+        host, prefix = "", "https://careers.kula.ai/nuance-labs/"
     elif slug == "openrelay":
         prefix, host = "/careers/", "https://openrelay.inc"
     else:
@@ -36,6 +39,8 @@ def links(slug, body):
     if len(keys) > 100:
         raise ValueError("Unexpected board size")
     for key in keys:
+        if slug == "nuance-labs" and not re.fullmatch(r"[0-9]+-[a-z0-9-]+", key):
+            continue
         yield key, host + prefix + key + ("?nl=1" if slug == "sima-ai" else "")
 
 

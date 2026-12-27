@@ -34,6 +34,7 @@ async function directDescription(slug,key){
     }
     let url;
     if(slug==="netflix" && /^\d+$/.test(key))url="https://explore.jobs.netflix.net/careers/job/"+key+"?domain=netflix.com";
+    else if(slug==="nuance-labs" && /^[0-9]+-[a-z0-9-]+$/.test(key))url="https://careers.kula.ai/nuance-labs/"+key;
     else if(slug==="openrelay")url="https://openrelay.inc/careers/"+key;
     else if(slug==="sima-ai")url="https://jobs.jobvite.com/simaai/job/"+key+"?nl=1";
     else if(["dreamscale-labs","isoquant","pipeshift","cactus-compute","routerplus","rightnow","unsloth-ai"].includes(slug))
