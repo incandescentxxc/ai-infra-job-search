@@ -1,15 +1,15 @@
 # Dashboard 定时发布验收
 
-截至 2026-12-26 UTC，连续定时发布 **4/7 天**。
+截至 2026-12-27 UTC，连续定时发布 **5/7 天**。
 
 仅统计已发布的 schedule 批次。同一天展示最后一次，手动执行不补缺失日期。缺失日期请对照 Actions 日志。连续发布不代表分类已启用或所有公司抓取成功。
 
 | 时间 | 触发 | 开放记录 | 异常或空来源 | 发现查询失败数 | 待精筛 | Jev 新增 | Luna 新增 | 估算美元 | Jev 复用 | Luna 复用 | Jev 启用 | Luna 启用 |
 |---|---|---:|---|---:|---:|---:|---:|---:|---:|---:|---|---|
-| 2026-12-20 | 无定时发布记录 | — | — | — | — | — | — | — | — | — | — | — |
 | 2026-12-21 | 无定时发布记录 | — | — | — | — | — | — | — | — | — | — | — |
 | 2026-12-22 | 无定时发布记录 | — | — | — | — | — | — | — | — | — | — | — |
 | [2026-12-23T19:09](https://github.com/incandescentxxc/ai-infra-job-search/actions/runs/51414185664) | schedule | 1387 | anysphere | 0 | 59 | 74 | 30 | 0.006955 | 3014 | 698 | 是 | 是 |
 | [2026-12-24T18:55](https://github.com/incandescentxxc/ai-infra-job-search/actions/runs/51647386378) | schedule | 1378 | anysphere | 0 | 0 | 45 | 28 | 0.004509 | 3075 | 705 | 是 | 是 |
 | [2026-12-25T18:50](https://github.com/incandescentxxc/ai-infra-job-search/actions/runs/51831444858) | schedule | 1396 | anysphere | 0 | 5 | 93 | 0 | 0.007695 | 2984 | 0 | 是 | 否 |
 | [2026-12-26T17:48](https://github.com/incandescentxxc/ai-infra-job-search/actions/runs/51984345018) | schedule | 1930 | pipeshift, dreamscale-labs, rebellions, tensormesh, rightnow, isoquant, martian, not-diamond, routerplus, portkey-ai, maxim-ai, expedera, aizip, nimbleedge, particle, cactus-compute, anysphere | 0 | 0 | 24 | 0 | 0.002049 | 3858 | 0 | 是 | 否 |
+| [2026-12-27T18:12](https://github.com/incandescentxxc/ai-infra-job-search/actions/runs/52149795315) | schedule | 1698 | pipeshift, dreamscale-labs, rebellions, tensormesh, rightnow, isoquant, martian, not-diamond, routerplus, portkey-ai, maxim-ai, expedera, aizip, nimbleedge, particle, cactus-compute, anysphere | 0 | 3 | 45 | 0 | 0.003933 | 3561 | 0 | 是 | 否 |
